@@ -17,8 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.journal.JournalScreen
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.example.myapplication.ui.theme.PrimaryTeal
+import com.example.myapplication.ui.workout.WorkoutPlansScreen
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
     object Dziennik : Screen("dziennik", "Dziennik", Icons.Default.List)
@@ -35,43 +37,45 @@ fun HomeScreen(onLogout: () -> Unit = {}) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(selectedScreen.title) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                actions = {
-                    Box {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(
-                                imageVector = Icons.Default.AccountCircle,
-                                contentDescription = "Profil",
-                                tint = PrimaryTeal,
-                                modifier = Modifier.size(32.dp)
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Wyloguj się") },
-                                onClick = {
-                                    showMenu = false
-                                    onLogout()
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.ExitToApp,
-                                        contentDescription = null
-                                    )
-                                }
-                            )
+            if (selectedScreen != Screen.Dziennik && selectedScreen != Screen.Plany) {
+                TopAppBar(
+                    title = { Text(selectedScreen.title) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    actions = {
+                        Box {
+                            IconButton(onClick = { showMenu = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.AccountCircle,
+                                    contentDescription = "Profil",
+                                    tint = PrimaryTeal,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showMenu,
+                                onDismissRequest = { showMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Wyloguj się") },
+                                    onClick = {
+                                        showMenu = false
+                                        onLogout()
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.ExitToApp,
+                                            contentDescription = null
+                                        )
+                                    }
+                                )
+                            }
                         }
                     }
-                }
-            )
+                )
+            }
         },
         bottomBar = {
             NavigationBar(
@@ -107,14 +111,13 @@ fun HomeScreen(onLogout: () -> Unit = {}) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
+                .padding(innerPadding)
         ) {
             when (selectedScreen) {
-                is Screen.Dziennik -> PlaceholderScreen("Dziennik")
-                is Screen.Plany -> PlaceholderScreen("Plany")
-                is Screen.Aktywnosc -> PlaceholderScreen("Aktywność")
-                is Screen.Statystyki -> PlaceholderScreen("Statystyki")
+                is Screen.Dziennik -> JournalScreen()
+                is Screen.Plany -> WorkoutPlansScreen()
+                is Screen.Aktywnosc -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PlaceholderScreen("Aktywność") }
+                is Screen.Statystyki -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PlaceholderScreen("Statystyki") }
             }
         }
     }

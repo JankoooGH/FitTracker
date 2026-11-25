@@ -1,0 +1,382 @@
+package com.example.myapplication.ui.workout.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.example.myapplication.model.Exercise
+import com.example.myapplication.ui.theme.CardBorder
+import com.example.myapplication.ui.theme.DarkSurface
+import com.example.myapplication.ui.theme.DarkSurfaceVariant
+import com.example.myapplication.ui.theme.PrimaryTeal
+import com.example.myapplication.ui.theme.TextSecondary
+
+@Composable
+fun ExerciseThumbnail(
+    imageResType: String,
+    modifier: Modifier = Modifier.size(60.dp, 44.dp)
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF8B0000), // Dark red / crimson background like in screenshot 4
+                        Color(0xFF3A0000)
+                    )
+                )
+            )
+            .border(1.dp, Color(0xFF4A1010), RoundedCornerShape(8.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val colorTeal = Color(0xFF10E7B6)
+            val colorBody = Color(0xFFE0E0E0)
+            val colorAccent = Color(0xFFFF9800)
+
+            when (imageResType) {
+                "plank" -> {
+                    // Head
+                    drawCircle(colorBody, radius = 4f, center = Offset(w * 0.2f, h * 0.4f))
+                    // Body line
+                    drawLine(colorBody, start = Offset(w * 0.2f, h * 0.4f), end = Offset(w * 0.75f, h * 0.45f), strokeWidth = 5f)
+                    // Arms (elbow on floor)
+                    drawLine(colorTeal, start = Offset(w * 0.25f, h * 0.42f), end = Offset(w * 0.28f, h * 0.65f), strokeWidth = 3f)
+                    drawLine(colorTeal, start = Offset(w * 0.28f, h * 0.65f), end = Offset(w * 0.4f, h * 0.65f), strokeWidth = 3f)
+                    // Legs
+                    drawLine(colorBody, start = Offset(w * 0.75f, h * 0.45f), end = Offset(w * 0.85f, h * 0.65f), strokeWidth = 4f)
+                    // Floor line
+                    drawLine(Color.Gray, start = Offset(w * 0.1f, h * 0.7f), end = Offset(w * 0.9f, h * 0.7f), strokeWidth = 2f)
+                }
+                "crunches" -> {
+                    // Floor
+                    drawLine(Color.Gray, start = Offset(w * 0.1f, h * 0.75f), end = Offset(w * 0.9f, h * 0.75f), strokeWidth = 2f)
+                    // Torso inclined up
+                    drawLine(colorBody, start = Offset(w * 0.25f, h * 0.6f), end = Offset(w * 0.5f, h * 0.73f), strokeWidth = 5f)
+                    // Head
+                    drawCircle(colorBody, radius = 4f, center = Offset(w * 0.2f, h * 0.5f))
+                    // Bent legs
+                    drawLine(colorBody, start = Offset(w * 0.5f, h * 0.73f), end = Offset(w * 0.65f, h * 0.45f), strokeWidth = 4f)
+                    drawLine(colorBody, start = Offset(w * 0.65f, h * 0.45f), end = Offset(w * 0.75f, h * 0.75f), strokeWidth = 4f)
+                }
+                "leg_raises" -> {
+                    // Hanging bar
+                    drawLine(Color.White, start = Offset(w * 0.2f, h * 0.15f), end = Offset(w * 0.8f, h * 0.15f), strokeWidth = 3f)
+                    // Arms up
+                    drawLine(colorBody, start = Offset(w * 0.4f, h * 0.15f), end = Offset(w * 0.5f, h * 0.35f), strokeWidth = 4f)
+                    // Head
+                    drawCircle(colorBody, radius = 4f, center = Offset(w * 0.5f, h * 0.38f))
+                    // Torso vertical
+                    drawLine(colorBody, start = Offset(w * 0.5f, h * 0.38f), end = Offset(w * 0.5f, h * 0.65f), strokeWidth = 5f)
+                    // Raised legs horizontal
+                    drawLine(colorTeal, start = Offset(w * 0.5f, h * 0.65f), end = Offset(w * 0.85f, h * 0.65f), strokeWidth = 4f)
+                }
+                "russian_twist" -> {
+                    // Head
+                    drawCircle(colorBody, radius = 4f, center = Offset(w * 0.35f, h * 0.35f))
+                    // V-sit body
+                    drawLine(colorBody, start = Offset(w * 0.35f, h * 0.35f), end = Offset(w * 0.5f, h * 0.7f), strokeWidth = 5f)
+                    drawLine(colorBody, start = Offset(w * 0.5f, h * 0.7f), end = Offset(w * 0.75f, h * 0.5f), strokeWidth = 4f)
+                    // Arms holding weight
+                    drawCircle(colorAccent, radius = 5f, center = Offset(w * 0.55f, h * 0.45f))
+                }
+                "bench_press" -> {
+                    // Bench
+                    drawLine(Color.Gray, start = Offset(w * 0.15f, h * 0.65f), end = Offset(w * 0.85f, h * 0.65f), strokeWidth = 3f)
+                    // Person lying down
+                    drawLine(colorBody, start = Offset(w * 0.2f, h * 0.6f), end = Offset(w * 0.7f, h * 0.6f), strokeWidth = 5f)
+                    // Barbell overhead
+                    drawLine(Color.Yellow, start = Offset(w * 0.45f, h * 0.25f), end = Offset(w * 0.45f, h * 0.25f), strokeWidth = 2f)
+                    drawCircle(Color.Yellow, radius = 5f, center = Offset(w * 0.45f, h * 0.25f))
+                }
+                "squat" -> {
+                    // Squatting figure
+                    drawCircle(colorBody, radius = 4f, center = Offset(w * 0.5f, h * 0.3f))
+                    // Barbell on shoulders
+                    drawLine(Color.Yellow, start = Offset(w * 0.2f, h * 0.32f), end = Offset(w * 0.8f, h * 0.32f), strokeWidth = 4f)
+                    // Bent legs
+                    val path = Path().apply {
+                        moveTo(w * 0.5f, h * 0.35f)
+                        lineTo(w * 0.35f, h * 0.55f)
+                        lineTo(w * 0.5f, h * 0.8f)
+                    }
+                    drawPath(path, color = colorBody, style = Stroke(width = 4f))
+                }
+                else -> {
+                    // Default fitness icon graphic
+                    drawCircle(colorTeal, radius = 6f, center = Offset(w * 0.5f, h * 0.4f))
+                    drawLine(colorBody, start = Offset(w * 0.25f, h * 0.7f), end = Offset(w * 0.75f, h * 0.7f), strokeWidth = 3f)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ExercisePreviewDialog(
+    exercise: Exercise,
+    onDismiss: () -> Unit,
+    onAddExercise: (Exercise) -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = DarkSurface,
+            tonalElevation = 8.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp)
+                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Top Header Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.FitnessCenter,
+                            contentDescription = null,
+                            tint = PrimaryTeal
+                        )
+                        Text(
+                            text = "Podgląd ćwiczenia",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = PrimaryTeal
+                        )
+                    }
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Zamknij",
+                            tint = TextSecondary
+                        )
+                    }
+                }
+
+                // Illustration Preview Banner
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0xFF700000),
+                                    Color(0xFF220000)
+                                )
+                            )
+                        )
+                        .border(1.dp, Color(0xFF501515), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ExerciseThumbnail(
+                        imageResType = exercise.imageResType,
+                        modifier = Modifier.size(160.dp, 100.dp)
+                    )
+                }
+
+                // Title & Subtitle
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = exercise.name,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Text(
+                        text = "${exercise.defaultSets} serie × ${exercise.defaultReps} powt." +
+                                (if (exercise.defaultWeightKg != null) " (${exercise.defaultWeightKg} kg)" else ""),
+                        fontSize = 14.sp,
+                        color = PrimaryTeal,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                // Equipment Badge
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .background(DarkSurfaceVariant, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = TextSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Sprzęt: ${exercise.equipmentRequired}",
+                        fontSize = 12.sp,
+                        color = TextSecondary
+                    )
+                }
+
+                // Target Muscles
+                if (exercise.targetMuscles.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Zaangażowane partie mięśniowe:",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            exercise.targetMuscles.forEach { muscle ->
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = PrimaryTeal.copy(alpha = 0.15f),
+                                    border = Stroke(1f).let { null }
+                                ) {
+                                    Text(
+                                        text = muscle,
+                                        fontSize = 11.sp,
+                                        color = PrimaryTeal,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Description
+                if (exercise.description.isNotBlank()) {
+                    Text(
+                        text = exercise.description,
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                }
+
+                // Instructions Step-by-Step
+                if (exercise.instructions.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Instrukcja krok po kroku:",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        exercise.instructions.forEachIndexed { index, step ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clip(CircleShape)
+                                        .background(PrimaryTeal),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "${index + 1}",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.Black
+                                    )
+                                }
+                                Text(
+                                    text = step,
+                                    fontSize = 13.sp,
+                                    color = Color.White.copy(alpha = 0.9f),
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Bottom Action Buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary)
+                    ) {
+                        Text("Zamknij")
+                    }
+
+                    Button(
+                        onClick = {
+                            onAddExercise(exercise)
+                            onDismiss()
+                        },
+                        modifier = Modifier.weight(1.5f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryTeal)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            tint = Color.Black,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Dodaj do planu",
+                            color = Color.Black,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

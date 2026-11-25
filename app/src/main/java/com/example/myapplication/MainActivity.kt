@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.ui.auth.AuthScreen
 import com.example.myapplication.ui.home.HomeScreen
 import com.example.myapplication.ui.theme.MyApplicationTheme
@@ -19,7 +21,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyApplicationTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    var isLoggedIn by remember { mutableStateOf(false) }
+                    val context = LocalContext.current
+                    val authPrefs = remember { AuthPreferences(context) }
+                    var isLoggedIn by remember { mutableStateOf(authPrefs.isAutoLoginActive()) }
 
                     if (!isLoggedIn) {
                         AuthScreen(
@@ -30,6 +34,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         HomeScreen(
                             onLogout = {
+                                authPrefs.clearSession()
                                 isLoggedIn = false
                             }
                         )
