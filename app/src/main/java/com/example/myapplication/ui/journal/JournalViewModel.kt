@@ -38,8 +38,8 @@ data class JournalUiState(
     val plans: List<WorkoutPlan> = emptyList(),
     val workoutHistory: List<CompletedWorkout> = emptyList(),
     val activeWorkout: ActiveWorkoutSession? = null,
-    val weeklyWorkoutsCount: Int = 2,
-    val weeklyKcal: Int = 422,
+    val weeklyWorkoutsCount: Int = 0,
+    val weeklyKcal: Int = 0,
     val isClearHistoryDialogVisible: Boolean = false,
     val selectedHistoryItem: CompletedWorkout? = null,
     val toastMessage: String? = null
@@ -65,8 +65,14 @@ class JournalViewModel : ViewModel() {
 
         viewModelScope.launch {
             ExerciseRepository.historyState.collect { repositoryHistory ->
+                val count = repositoryHistory.size
+                val kcal = repositoryHistory.sumOf { (it.durationMinutes * 8) + ((it.volumeKg ?: 0.0) / 10).toInt() }
                 _uiState.update { state ->
-                    state.copy(workoutHistory = repositoryHistory)
+                    state.copy(
+                        workoutHistory = repositoryHistory,
+                        weeklyWorkoutsCount = count,
+                        weeklyKcal = kcal
+                    )
                 }
             }
         }
@@ -179,7 +185,7 @@ class JournalViewModel : ViewModel() {
         val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
         val currentDate = dateFormat.format(Date())
 
-        val totalVolume = session.totalVolumeKg.let { if (it > 0) it else 1680.0 }
+        val totalVolume = session.totalVolumeKg
 
         val completedWorkout = CompletedWorkout(
             id = UUID.randomUUID().toString(),
@@ -195,8 +201,6 @@ class JournalViewModel : ViewModel() {
         _uiState.update { state ->
             state.copy(
                 activeWorkout = null,
-                weeklyWorkoutsCount = state.weeklyWorkoutsCount + 1,
-                weeklyKcal = state.weeklyKcal + 180,
                 toastMessage = "Zakończono trening: ${session.plan.title}!"
             )
         }
@@ -209,14 +213,7 @@ class JournalViewModel : ViewModel() {
                 return "Poprzednio: ${matchedSet.reps} powt. × ${matchedSet.weightKg.toInt()} kg"
             }
         }
-        return when {
-            exerciseName.contains("sztangi", ignoreCase = true) -> "Poprzednio: 8 powt. × 60 kg"
-            exerciseName.contains("skosie", ignoreCase = true) -> "Poprzednio: 10 powt. × 22 kg"
-            exerciseName.contains("siedząc", ignoreCase = true) -> "Poprzednio: 10 powt. × 16 kg"
-            exerciseName.contains("bokiem", ignoreCase = true) -> "Poprzednio: 12 powt. × 8 kg"
-            exerciseName.contains("Francuskie", ignoreCase = true) -> "Poprzednio: 10 powt. × 25 kg"
-            else -> "Poprzednio: 10 powt. × 20 kg"
-        }
+        return "Brak poprzednich zapisów dla tego ćwiczenia"
     }
 
     fun showClearHistoryDialog() {

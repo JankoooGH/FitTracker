@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.ui.activity.ActivityScreen
 import com.example.myapplication.ui.journal.JournalScreen
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.example.myapplication.ui.theme.PrimaryTeal
@@ -37,7 +38,7 @@ fun HomeScreen(onLogout: () -> Unit = {}) {
 
     Scaffold(
         topBar = {
-            if (selectedScreen != Screen.Dziennik && selectedScreen != Screen.Plany) {
+            if (selectedScreen != Screen.Dziennik && selectedScreen != Screen.Plany && selectedScreen != Screen.Aktywnosc) {
                 TopAppBar(
                     title = { Text(selectedScreen.title) },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -116,7 +117,7 @@ fun HomeScreen(onLogout: () -> Unit = {}) {
             when (selectedScreen) {
                 is Screen.Dziennik -> JournalScreen()
                 is Screen.Plany -> WorkoutPlansScreen()
-                is Screen.Aktywnosc -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PlaceholderScreen("Aktywność") }
+                is Screen.Aktywnosc -> ActivityScreen()
                 is Screen.Statystyki -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PlaceholderScreen("Statystyki") }
             }
         }

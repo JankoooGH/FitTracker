@@ -228,7 +228,7 @@ fun WorkoutHeader() {
     ) {
         Column {
             Text(
-                text = "WTOREK, 24.11",
+                text = com.example.myapplication.util.DateUtils.getCurrentDateText(),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = PrimaryTeal,

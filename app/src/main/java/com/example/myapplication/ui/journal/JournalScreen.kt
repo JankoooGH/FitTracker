@@ -149,7 +149,7 @@ fun JournalHeader() {
     ) {
         Column {
             Text(
-                text = "WTOREK, 24.11",
+                text = com.example.myapplication.util.DateUtils.getCurrentDateText(),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = PrimaryTeal,
@@ -429,8 +429,19 @@ fun WeeklyStatsCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val days = listOf("P", "W", "Ś", "C", "P", "S", "N")
+                    val calendarDay = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+                    val activeDayIndex = when (calendarDay) {
+                        java.util.Calendar.MONDAY -> 0
+                        java.util.Calendar.TUESDAY -> 1
+                        java.util.Calendar.WEDNESDAY -> 2
+                        java.util.Calendar.THURSDAY -> 3
+                        java.util.Calendar.FRIDAY -> 4
+                        java.util.Calendar.SATURDAY -> 5
+                        java.util.Calendar.SUNDAY -> 6
+                        else -> 0
+                    }
                     days.forEachIndexed { index, day ->
-                        val isActive = index == 2
+                        val isActive = index == activeDayIndex
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp)
