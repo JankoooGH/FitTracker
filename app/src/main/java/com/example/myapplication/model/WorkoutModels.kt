@@ -19,7 +19,8 @@ data class Exercise(
     val instructions: List<String> = emptyList(),
     val targetMuscles: List<String> = emptyList(),
     val equipmentRequired: String = "Brak / Siłownia",
-    val imageResType: String = "abs" // used for custom graphical preview illustrations
+    val imageResType: String = "abs", // used for custom graphical preview illustrations
+    val gifUrl: String? = null // Visualization GIF / image URL
 )
 
 data class WorkoutExercise(

@@ -176,7 +176,27 @@ class WorkoutPlansViewModel : ViewModel() {
 
     fun saveCurrentPlan() {
         val currentState = _uiState.value
-        val titleToSave = currentState.editingPlanTitle.ifBlank { "Mój Plan Treningowy" }
+        val titleToSave = currentState.editingPlanTitle.trim()
+
+        if (titleToSave.isBlank()) {
+            _uiState.update { it.copy(toastMessage = "Błąd: Nazwa planu nie może być pusta!") }
+            return
+        }
+        if (currentState.editingPlanExercises.isEmpty()) {
+            _uiState.update { it.copy(toastMessage = "Błąd: Plan musi zawierać co najmniej 1 ćwiczenie!") }
+            return
+        }
+
+        for (item in currentState.editingPlanExercises) {
+            if (item.sets <= 0 || item.reps <= 0) {
+                _uiState.update { it.copy(toastMessage = "Błąd: Serie i powtórzenia muszą być > 0 (${item.exercise.name})!") }
+                return
+            }
+            if (item.weightKg != null && item.weightKg < 0.0) {
+                _uiState.update { it.copy(toastMessage = "Błąd: Ciężar nie może być ujemny (${item.exercise.name})!") }
+                return
+            }
+        }
 
         val planToSave = WorkoutPlan(
             id = currentState.editingPlanId ?: UUID.randomUUID().toString(),

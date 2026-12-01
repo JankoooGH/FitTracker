@@ -43,7 +43,7 @@ import com.example.myapplication.ui.theme.TextSecondary
 
 @Composable
 fun ActivityScreen(
-    viewModel: ActivityViewModel = remember { ActivityViewModel() }
+    viewModel: ActivityViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -60,10 +60,10 @@ fun ActivityScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
-            viewModel.startTracking()
+            viewModel.startTracking(context)
         } else {
-            Toast.makeText(context, "Brak uprawnień do lokalizacji. Uruchomiono symulację GPS.", Toast.LENGTH_LONG).show()
-            viewModel.startTracking()
+            Toast.makeText(context, "Brak uprawnień do lokalizacji. Uruchomiono tryb zastępczy.", Toast.LENGTH_LONG).show()
+            viewModel.startTracking(context)
         }
     }
 
@@ -270,7 +270,7 @@ fun ActivityScreen(
                                 Manifest.permission.ACCESS_FINE_LOCATION
                             )
                             if (permCheck == PackageManager.PERMISSION_GRANTED) {
-                                viewModel.startTracking()
+                                viewModel.startTracking(context)
                             } else {
                                 locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                             }

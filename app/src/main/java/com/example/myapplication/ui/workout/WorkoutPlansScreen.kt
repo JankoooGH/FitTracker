@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.data.ExerciseRepository
 import com.example.myapplication.model.BodyPartCategory
 import com.example.myapplication.model.Exercise
@@ -60,7 +61,7 @@ val OrangeBadgeColor = Color(0xFFFF5722)
 
 @Composable
 fun WorkoutPlansScreen(
-    viewModel: WorkoutPlansViewModel = remember { WorkoutPlansViewModel() }
+    viewModel: WorkoutPlansViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current

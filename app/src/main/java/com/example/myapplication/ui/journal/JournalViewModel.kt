@@ -136,8 +136,17 @@ class JournalViewModel : ViewModel() {
         val session = _uiState.value.activeWorkout ?: return
         val currentEx = session.currentWorkoutExercise ?: return
 
-        val reps = session.inputReps.toIntOrNull() ?: currentEx.reps
-        val weight = session.inputWeightKg.toDoubleOrNull() ?: (currentEx.weightKg ?: 0.0)
+        val reps = session.inputReps.toIntOrNull()
+        val weight = session.inputWeightKg.toDoubleOrNull()
+
+        if (reps == null || reps <= 0) {
+            _uiState.update { it.copy(toastMessage = "Błąd: Podaj poprawną liczbę powtórzeń (> 0)!") }
+            return
+        }
+        if (weight == null || weight < 0.0) {
+            _uiState.update { it.copy(toastMessage = "Błąd: Ciężar nie może być ujemny!") }
+            return
+        }
 
         val newSet = LoggedSet(
             exerciseName = currentEx.exercise.name,

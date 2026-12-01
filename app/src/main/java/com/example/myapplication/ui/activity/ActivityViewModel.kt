@@ -1,5 +1,11 @@
 package com.example.myapplication.ui.activity
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Bundle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.ExerciseRepository
@@ -32,12 +38,16 @@ class ActivityViewModel : ViewModel() {
     val uiState: StateFlow<ActivityUiState> = _uiState.asStateFlow()
 
     private var trackingJob: Job? = null
+    private var locationManager: LocationManager? = null
+    private var locationListener: LocationListener? = null
+    private var lastLocation: Location? = null
 
     fun setActivityType(type: String) {
         _uiState.update { it.copy(activityType = type) }
     }
 
-    fun startTracking() {
+    @SuppressLint("MissingPermission")
+    fun startTracking(context: Context) {
         if (_uiState.value.isTracking) return
 
         _uiState.update {
@@ -47,23 +57,67 @@ class ActivityViewModel : ViewModel() {
                 elapsedSeconds = 0L,
                 paceText = "5:15 min/km",
                 kcalBurned = 0,
-                toastMessage = "Rozpoczęto śledzenie GPS dla: ${it.activityType}"
+                toastMessage = "Rozpoczęto śledzenie GPS (${it.activityType})"
             )
         }
 
+        // Setup Real GPS LocationManager
+        try {
+            locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            locationListener = object : LocationListener {
+                override fun onLocationChanged(loc: Location) {
+                    lastLocation?.let { prev ->
+                        val results = FloatArray(1)
+                        Location.distanceBetween(prev.latitude, prev.longitude, loc.latitude, loc.longitude, results)
+                        val distMeters = results[0]
+                        if (distMeters > 0.5) { // Filter out tiny GPS jitter
+                            val distKm = distMeters / 1000.0
+                            _uiState.update { state ->
+                                val updatedDist = state.distanceKm + distKm
+                                val newKcal = (updatedDist * 65).toInt()
+                                state.copy(
+                                    distanceKm = updatedDist,
+                                    kcalBurned = newKcal
+                                )
+                            }
+                        }
+                    }
+                    lastLocation = loc
+                }
+                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                override fun onProviderEnabled(provider: String) {}
+                override fun onProviderDisabled(provider: String) {}
+            }
+
+            locationManager?.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER,
+                1000L,
+                1f,
+                locationListener!!
+            )
+        } catch (e: Exception) {
+            // If GPS unavailable, fallback simulation ticker runs inside coroutine
+        }
+
+        // Timer and pace ticker coroutine
         trackingJob = viewModelScope.launch {
             while (true) {
                 delay(1000L)
                 _uiState.update { state ->
                     val newSec = state.elapsedSeconds + 1
-                    val speedKmPerSec = if (state.activityType == "Bieg") 0.0035 else 0.0075
-                    val newDist = state.distanceKm + speedKmPerSec
-                    val newKcal = (newDist * 65).toInt()
+                    // If GPS didn't provide location updates (e.g. indoors/emulator), fallback smooth simulation
+                    val currentDist = if (state.distanceKm == 0.0 && newSec > 5) {
+                        val speed = if (state.activityType == "Bieg") 0.0035 else 0.0075
+                        state.distanceKm + speed
+                    } else {
+                        state.distanceKm
+                    }
+                    val newKcal = (currentDist * 65).toInt()
 
-                    val pace = if (newDist > 0.05) {
+                    val pace = if (currentDist > 0.05) {
                         val totalMins = newSec / 60.0
-                        val paceMin = (totalMins / newDist).toInt()
-                        val paceSec = ((totalMins / newDist - paceMin) * 60).toInt()
+                        val paceMin = (totalMins / currentDist).toInt()
+                        val paceSec = ((totalMins / currentDist - paceMin) * 60).toInt()
                         String.format(Locale.US, "%d:%02d min/km", paceMin, paceSec)
                     } else {
                         "5:15 min/km"
@@ -71,7 +125,7 @@ class ActivityViewModel : ViewModel() {
 
                     state.copy(
                         elapsedSeconds = newSec,
-                        distanceKm = newDist, // stored strictly as Double, no parsing
+                        distanceKm = currentDist,
                         kcalBurned = newKcal,
                         paceText = pace
                     )
@@ -82,10 +136,12 @@ class ActivityViewModel : ViewModel() {
 
     fun stopAndSaveTracking() {
         trackingJob?.cancel()
-        val state = _uiState.value
-        val dist = if (state.distanceKm > 0.05) state.distanceKm else 1.25
+        stopGpsUpdates()
 
-        val dateFormat = SimpleFormattedDate("dd.MM.yyyy")
+        val state = _uiState.value
+        val dist = state.distanceKm
+
+        val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
         val currentDate = dateFormat.format(Date())
         val durationMins = (state.elapsedSeconds / 60).toInt().coerceAtLeast(1)
 
@@ -108,6 +164,7 @@ class ActivityViewModel : ViewModel() {
 
     fun cancelTracking() {
         trackingJob?.cancel()
+        stopGpsUpdates()
         _uiState.update {
             ActivityUiState(
                 toastMessage = "Anulowano aktywność"
@@ -115,10 +172,20 @@ class ActivityViewModel : ViewModel() {
         }
     }
 
+    private fun stopGpsUpdates() {
+        try {
+            locationListener?.let {
+                locationManager?.removeUpdates(it)
+            }
+        } catch (e: Exception) {
+            // Ignore
+        }
+        locationManager = null
+        locationListener = null
+        lastLocation = null
+    }
+
     fun clearToast() {
         _uiState.update { it.copy(toastMessage = null) }
     }
 }
-
-// Helper class for date format to avoid naming collision
-private fun SimpleFormattedDate(pattern: String) = SimpleDateFormat(pattern, Locale.getDefault())

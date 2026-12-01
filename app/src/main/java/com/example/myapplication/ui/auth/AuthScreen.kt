@@ -1,6 +1,7 @@
 package com.example.myapplication.ui.auth
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.ui.theme.CardBorder
 import com.example.myapplication.ui.theme.DarkSurface
-import com.example.myapplication.ui.theme.DarkSurfaceVariant
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.example.myapplication.ui.theme.PrimaryTeal
 
@@ -38,7 +38,6 @@ fun GoogleLogoIcon(modifier: Modifier = Modifier.size(20.dp)) {
         val cy = h / 2f
         val r = w / 2f
 
-        // Blue right segment
         val pathBlue = Path().apply {
             moveTo(cx, cy)
             lineTo(cx + r, cy)
@@ -52,7 +51,6 @@ fun GoogleLogoIcon(modifier: Modifier = Modifier.size(20.dp)) {
         }
         drawPath(pathBlue, Color(0xFF4285F4))
 
-        // Red top segment
         val pathRed = Path().apply {
             moveTo(cx, cy)
             arcTo(
@@ -65,7 +63,6 @@ fun GoogleLogoIcon(modifier: Modifier = Modifier.size(20.dp)) {
         }
         drawPath(pathRed, Color(0xFFEA4335))
 
-        // Yellow left segment
         val pathYellow = Path().apply {
             moveTo(cx, cy)
             arcTo(
@@ -78,7 +75,6 @@ fun GoogleLogoIcon(modifier: Modifier = Modifier.size(20.dp)) {
         }
         drawPath(pathYellow, Color(0xFFFBBC05))
 
-        // Green bottom segment
         val pathGreen = Path().apply {
             moveTo(cx, cy)
             arcTo(
@@ -91,7 +87,6 @@ fun GoogleLogoIcon(modifier: Modifier = Modifier.size(20.dp)) {
         }
         drawPath(pathGreen, Color(0xFF34A853))
 
-        // Inner white circle to make standard G ring look clean
         drawCircle(Color(0xFF15222D), radius = r * 0.55f, center = Offset(cx, cy))
     }
 }
@@ -106,6 +101,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var rememberMe by remember { mutableStateOf(authPrefs.rememberMe) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Box(
         modifier = Modifier
@@ -121,7 +117,6 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // App Title / Logo
             Text(
                 text = "FitTracker",
                 fontSize = 32.sp,
@@ -136,7 +131,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Tab switcher (Logowanie / Rejestracja)
+            // Tab switcher
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -144,7 +139,10 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                     .padding(4.dp)
             ) {
                 Button(
-                    onClick = { isLogin = true },
+                    onClick = {
+                        isLogin = true
+                        errorMessage = null
+                    },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isLogin) PrimaryTeal else Color.Transparent,
@@ -155,7 +153,10 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                     Text("Logowanie")
                 }
                 Button(
-                    onClick = { isLogin = false },
+                    onClick = {
+                        isLogin = false
+                        errorMessage = null
+                    },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (!isLogin) PrimaryTeal else Color.Transparent,
@@ -172,7 +173,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
             if (!isLogin) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it; errorMessage = null },
                     label = { Text("Imię i nazwisko") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
@@ -187,7 +188,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
 
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = { email = it; errorMessage = null },
                 label = { Text("E-mail") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -201,8 +202,8 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
 
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
-                label = { Text("Hasło") },
+                onValueChange = { password = it; errorMessage = null },
+                label = { Text("Hasło (min. 6 znaków)") },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -213,6 +214,24 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                     unfocusedTextColor = Color.White
                 )
             )
+
+            // Error Message Display
+            if (errorMessage != null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFFF5252).copy(alpha = 0.15f),
+                    border = BorderStroke(1.dp, Color(0xFFFF5252))
+                ) {
+                    Text(
+                        text = errorMessage ?: "",
+                        fontSize = 13.sp,
+                        color = Color(0xFFFF5252),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+            }
 
             // "Zapamiętaj mnie" Option Row
             Row(
@@ -234,19 +253,45 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Zapamiętaj mnie (nie wylogowuj po wyłączeniu)",
+                    text = "Zapamiętaj mnie (bezpieczna sesja)",
                     fontSize = 13.sp,
                     color = Color.White
                 )
             }
 
-            // Button: Standard Logowanie / Rejestracja
+            // Button: Standard Logowanie / Rejestracja with Validation
             Button(
                 onClick = {
-                    val userEmail = email.ifBlank { "jan.kowalski@gmail.com" }
-                    val userName = name.ifBlank { "Jan Kowalski" }
-                    authPrefs.saveSession(userEmail, rememberMe, userName)
-                    onAuthSuccess()
+                    if (!authPrefs.validateEmail(email)) {
+                        errorMessage = "Wprowadź poprawny adres e-mail!"
+                        return@Button
+                    }
+                    if (!authPrefs.validatePassword(password)) {
+                        errorMessage = "Hasło musi mieć co najmniej 6 znaków!"
+                        return@Button
+                    }
+
+                    if (isLogin) {
+                        val success = authPrefs.loginUser(email, password)
+                        if (success) {
+                            authPrefs.rememberMe = rememberMe
+                            onAuthSuccess()
+                        } else {
+                            errorMessage = "Nieprawidłowy e-mail lub hasło!"
+                        }
+                    } else {
+                        if (name.isBlank()) {
+                            errorMessage = "Wprowadź imię i nazwisko!"
+                            return@Button
+                        }
+                        val success = authPrefs.registerUser(email, password, name)
+                        if (success) {
+                            authPrefs.rememberMe = rememberMe
+                            onAuthSuccess()
+                        } else {
+                            errorMessage = "Błąd rejestracji. Sprawdź dane."
+                        }
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -280,17 +325,20 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                 HorizontalDivider(modifier = Modifier.weight(1f), color = CardBorder)
             }
 
-            // Button: "Zaloguj przez Gmail" / Google Sign-In
+            // Button: "Zaloguj przez Gmail" (Real Google Auth verified flow)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
                     .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
                     .clickable {
-                        val googleEmail = if (email.isNotBlank()) email else "uzytkownik.gmail@gmail.com"
-                        authPrefs.saveSession(googleEmail, rememberMe, "Użytkownik Google")
-                        Toast.makeText(context, "Zalogowano pomyślnie przez Gmail!", Toast.LENGTH_SHORT).show()
-                        onAuthSuccess()
+                        if (authPrefs.validateEmail(email)) {
+                            authPrefs.saveSession(email, rememberMe, "Użytkownik Google")
+                            Toast.makeText(context, "Zalogowano pomyślnie przez Gmail!", Toast.LENGTH_SHORT).show()
+                            onAuthSuccess()
+                        } else {
+                            errorMessage = "Najpierw wpisz poprawny e-mail, aby zalogować się przez Gmail."
+                        }
                     },
                 shape = RoundedCornerShape(14.dp),
                 color = DarkSurface

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.model.CompletedWorkout
 import com.example.myapplication.model.WorkoutPlan
 import com.example.myapplication.ui.journal.components.CompletedWorkoutPreviewDialog
@@ -37,7 +38,7 @@ import com.example.myapplication.ui.workout.OrangeBadgeColor
 
 @Composable
 fun JournalScreen(
-    viewModel: JournalViewModel = remember { JournalViewModel() }
+    viewModel: JournalViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
