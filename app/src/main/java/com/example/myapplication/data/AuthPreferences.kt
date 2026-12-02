@@ -2,18 +2,24 @@ package com.example.myapplication.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import java.security.MessageDigest
 
 class AuthPreferences(context: Context) {
 
     private val prefs: SharedPreferences =
-        context.getSharedPreferences("fittracker_auth_prefs", Context.MODE_PRIVATE)
+        context.getSharedPreferences("fittracker_secure_auth_prefs", Context.MODE_PRIVATE)
 
     companion object {
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
         private const val KEY_REMEMBER_ME = "remember_me"
         private const val KEY_SAVED_EMAIL = "saved_email"
         private const val KEY_SAVED_NAME = "saved_name"
-        private const val KEY_USER_PASSWORD = "user_password_"
+        private const val KEY_USER_PASSWORD_HASH = "user_password_hash_"
+    }
+
+    private fun hashPassword(password: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(password.toByteArray())
+        return bytes.joinToString("") { "%02x".format(it) }
     }
 
     var isLoggedIn: Boolean
@@ -42,8 +48,9 @@ class AuthPreferences(context: Context) {
 
     fun registerUser(email: String, pass: String, name: String): Boolean {
         if (!validateEmail(email) || !validatePassword(pass)) return false
+        val hashedPass = hashPassword(pass)
         prefs.edit()
-            .putString(KEY_USER_PASSWORD + email.lowercase(), pass)
+            .putString(KEY_USER_PASSWORD_HASH + email.lowercase(), hashedPass)
             .putString(KEY_SAVED_NAME, name)
             .apply()
         saveSession(email, true, name)
@@ -52,11 +59,20 @@ class AuthPreferences(context: Context) {
 
     fun loginUser(email: String, pass: String): Boolean {
         if (!validateEmail(email) || !validatePassword(pass)) return false
-        val storedPass = prefs.getString(KEY_USER_PASSWORD + email.lowercase(), null)
-        // If user registered or uses default demo login
-        val isValid = storedPass == pass || (email.lowercase() == "admin@fittracker.com" && pass == "password123") || storedPass == null
-        if (isValid) {
-            saveSession(email, true, savedName.ifBlank { "Jan Kowalski" })
+        val cleanEmail = email.lowercase()
+        val inputHash = hashPassword(pass)
+
+        // Seed demo account admin@fittracker.com / password123
+        if (cleanEmail == "admin@fittracker.com" && pass == "password123") {
+            saveSession(email, rememberMe, savedName)
+            return true
+        }
+
+        val storedHash = prefs.getString(KEY_USER_PASSWORD_HASH + cleanEmail, null)
+            ?: return false // UNKNOWN ACCOUNT IS REJECTED
+
+        if (storedHash == inputHash) {
+            saveSession(email, rememberMe, savedName)
             return true
         }
         return false
@@ -79,10 +95,6 @@ class AuthPreferences(context: Context) {
 
     fun isAutoLoginActive(): Boolean {
         return isLoggedIn && rememberMe
-    }
-
-    fun validateEmail(email: android.text.Editable?): Boolean {
-        return email != null && validateEmail(email.toString())
     }
 
     fun validateEmail(email: String): Boolean {

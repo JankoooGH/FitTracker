@@ -9,23 +9,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 data class StatisticsUiState(
     val history: List<CompletedWorkout> = emptyList(),
-    val totalWorkouts: Int = 13, // Default rich demo stats matching screenshot
-    val totalHours: Int = 10,
-    val totalDistanceKm: Double = 5.4,
-    val selectedExercise: String = "Przysiad ze sztangą",
-    val availableExercises: List<String> = listOf("Przysiad ze sztangą", "Wyciskanie sztangi", "Martwy ciąg", "Deska"),
-    val weightProgression: List<Pair<String, Double>> = listOf(
-        "1.11" to 60.0,
-        "5.11" to 62.5,
-        "10.11" to 65.0,
-        "15.11" to 70.0,
-        "20.11" to 75.0,
-        "25.11" to 80.0
-    ),
-    val progressRangeText: String = "60 → 80 kg",
+    val totalWorkouts: Int = 0,
+    val totalHours: Int = 0,
+    val totalDistanceKm: Double = 0.0,
+    val selectedExercise: String = "Wyciskanie sztangi na ławce płaskiej",
+    val availableExercises: List<String> = emptyList(),
+    val weightProgression: List<Pair<String, Double>> = emptyList(),
+    val progressRangeText: String = "Brak danych",
     val isReminderEnabled: Boolean = true
 )
 
@@ -37,40 +31,75 @@ class StatisticsViewModel : ViewModel() {
     init {
         viewModelScope.launch {
             ExerciseRepository.historyState.collect { historyList ->
-                val workoutsCount = 13 + historyList.size
-                val durationMins = 600 + historyList.sumOf { it.durationMinutes }
-                val hours = durationMins / 60
-                val distance = 5.4 + historyList.sumOf { it.distanceKm ?: 0.0 }
+                val workoutsCount = historyList.size
+                val totalMins = historyList.sumOf { it.durationMinutes }
+                val hours = totalMins / 60
+                val distance = historyList.sumOf { it.distanceKm ?: 0.0 }
 
-                _uiState.update {
-                    it.copy(
+                // Extract all unique logged exercise names
+                val exercisesFromHistory = historyList.flatMap { it.loggedSets }
+                    .map { it.exerciseName }
+                    .distinct()
+
+                val allAvailable = if (exercisesFromHistory.isNotEmpty()) {
+                    exercisesFromHistory
+                } else {
+                    ExerciseRepository.exercisesDatabase.map { it.name }.take(6)
+                }
+
+                val currentSel = _uiState.value.selectedExercise.ifBlank { allAvailable.firstOrNull() ?: "Wyciskanie sztangi" }
+
+                _uiState.update { state ->
+                    state.copy(
                         history = historyList,
                         totalWorkouts = workoutsCount,
                         totalHours = hours,
-                        totalDistanceKm = String.format(java.util.Locale.US, "%.1f", distance).toDouble()
+                        totalDistanceKm = String.format(Locale.US, "%.1f", distance).toDouble(),
+                        availableExercises = allAvailable,
+                        selectedExercise = currentSel
                     )
                 }
+
+                computeProgressionForExercise(currentSel, historyList)
             }
         }
     }
 
     fun setSelectedExercise(exercise: String) {
-        val progression = when (exercise) {
-            "Wyciskanie sztangi" -> listOf("1.11" to 50.0, "8.11" to 55.0, "16.11" to 60.0, "24.11" to 67.5)
-            "Martwy ciąg" -> listOf("2.11" to 80.0, "9.11" to 90.0, "18.11" to 100.0, "26.11" to 110.0)
-            "Deska" -> listOf("3.11" to 1.0, "10.11" to 1.5, "17.11" to 2.0, "24.11" to 3.0)
-            else -> listOf("1.11" to 60.0, "5.11" to 62.5, "10.11" to 65.0, "15.11" to 70.0, "20.11" to 75.0, "25.11" to 80.0)
-        }
-        val first = progression.first().second.toInt()
-        val last = progression.last().second.toInt()
-        val rangeStr = "$first → $last kg"
+        _uiState.update { it.copy(selectedExercise = exercise) }
+        computeProgressionForExercise(exercise, _uiState.value.history)
+    }
 
-        _uiState.update {
-            it.copy(
-                selectedExercise = exercise,
-                weightProgression = progression,
-                progressRangeText = rangeStr
-            )
+    private fun computeProgressionForExercise(exerciseName: String, history: List<CompletedWorkout>) {
+        val points = mutableListOf<Pair<String, Double>>()
+
+        for (workout in history) {
+            val setsForEx = workout.loggedSets.filter { it.exerciseName.equals(exerciseName, ignoreCase = true) }
+            if (setsForEx.isNotEmpty()) {
+                val maxWeight = setsForEx.maxOf { it.weightKg }
+                val dateLabel = workout.dateText.take(5) // e.g. "25.11"
+                points.add(dateLabel to maxWeight)
+            }
+        }
+
+        if (points.isNotEmpty()) {
+            val firstWeight = points.first().second.toInt()
+            val lastWeight = points.last().second.toInt()
+            val rangeStr = if (firstWeight == lastWeight) "$lastWeight kg" else "$firstWeight → $lastWeight kg"
+
+            _uiState.update {
+                it.copy(
+                    weightProgression = points,
+                    progressRangeText = rangeStr
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    weightProgression = emptyList(),
+                    progressRangeText = "Brak zapisów"
+                )
+            }
         }
     }
 

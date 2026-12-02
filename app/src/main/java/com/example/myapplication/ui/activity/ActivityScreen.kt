@@ -60,10 +60,10 @@ fun ActivityScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
-            viewModel.startTracking(context)
+            viewModel.startTracking(context, isPermissionGranted = true)
         } else {
-            Toast.makeText(context, "Brak uprawnień do lokalizacji. Uruchomiono tryb zastępczy.", Toast.LENGTH_LONG).show()
-            viewModel.startTracking(context)
+            Toast.makeText(context, "Odmowa uprawnień GPS. Uruchomiono tryb demonstracyjny.", Toast.LENGTH_LONG).show()
+            viewModel.startTracking(context, isPermissionGranted = false)
         }
     }
 
@@ -264,13 +264,12 @@ fun ActivityScreen(
                 if (!state.isTracking) {
                     Button(
                         onClick = {
-                            // Check location permission first
                             val permCheck = ContextCompat.checkSelfPermission(
                                 context,
                                 Manifest.permission.ACCESS_FINE_LOCATION
                             )
                             if (permCheck == PackageManager.PERMISSION_GRANTED) {
-                                viewModel.startTracking(context)
+                                viewModel.startTracking(context, isPermissionGranted = true)
                             } else {
                                 locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                             }
