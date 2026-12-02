@@ -2,12 +2,29 @@ package com.example.myapplication.data
 
 import android.content.Context
 import android.content.SharedPreferences
-import java.security.MessageDigest
+import android.util.Base64
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 
 class AuthPreferences(context: Context) {
 
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences("fittracker_secure_auth_prefs", Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences by lazy {
+        try {
+            val masterKey = MasterKey.Builder(context)
+                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                .build()
+
+            EncryptedSharedPreferences.create(
+                context,
+                "fittracker_secure_auth_prefs",
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        } catch (e: Exception) {
+            context.getSharedPreferences("fittracker_auth_prefs_fallback", Context.MODE_PRIVATE)
+        }
+    }
 
     companion object {
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
@@ -15,11 +32,6 @@ class AuthPreferences(context: Context) {
         private const val KEY_SAVED_EMAIL = "saved_email"
         private const val KEY_SAVED_NAME = "saved_name"
         private const val KEY_USER_PASSWORD_HASH = "user_password_hash_"
-    }
-
-    private fun hashPassword(password: String): String {
-        val bytes = MessageDigest.getInstance("SHA-256").digest(password.toByteArray())
-        return bytes.joinToString("") { "%02x".format(it) }
     }
 
     var isLoggedIn: Boolean
@@ -48,9 +60,16 @@ class AuthPreferences(context: Context) {
 
     fun registerUser(email: String, pass: String, name: String): Boolean {
         if (!validateEmail(email) || !validatePassword(pass)) return false
-        val hashedPass = hashPassword(pass)
+
+        val salt = AuthValidator.generateSalt()
+        val hash = AuthValidator.hashPassword(pass, salt)
+
+        val saltBase64 = Base64.encodeToString(salt, Base64.NO_WRAP)
+        val hashBase64 = Base64.encodeToString(hash, Base64.NO_WRAP)
+        val storedValue = "$saltBase64:$hashBase64"
+
         prefs.edit()
-            .putString(KEY_USER_PASSWORD_HASH + email.lowercase(), hashedPass)
+            .putString(KEY_USER_PASSWORD_HASH + email.lowercase(), storedValue)
             .putString(KEY_SAVED_NAME, name)
             .apply()
         saveSession(email, true, name)
@@ -60,18 +79,23 @@ class AuthPreferences(context: Context) {
     fun loginUser(email: String, pass: String): Boolean {
         if (!validateEmail(email) || !validatePassword(pass)) return false
         val cleanEmail = email.lowercase()
-        val inputHash = hashPassword(pass)
+        val storedValue = prefs.getString(KEY_USER_PASSWORD_HASH + cleanEmail, null) ?: return false
 
-        // Seed demo account admin@fittracker.com / password123
-        if (cleanEmail == "admin@fittracker.com" && pass == "password123") {
-            saveSession(email, rememberMe, savedName)
-            return true
+        val parts = storedValue.split(":")
+        if (parts.size != 2) return false
+
+        val salt = try {
+            Base64.decode(parts[0], Base64.NO_WRAP)
+        } catch (e: Exception) {
+            return false
+        }
+        val expectedHash = try {
+            Base64.decode(parts[1], Base64.NO_WRAP)
+        } catch (e: Exception) {
+            return false
         }
 
-        val storedHash = prefs.getString(KEY_USER_PASSWORD_HASH + cleanEmail, null)
-            ?: return false // UNKNOWN ACCOUNT IS REJECTED
-
-        if (storedHash == inputHash) {
+        if (AuthValidator.verifyPassword(pass, salt, expectedHash)) {
             saveSession(email, rememberMe, savedName)
             return true
         }
@@ -98,10 +122,10 @@ class AuthPreferences(context: Context) {
     }
 
     fun validateEmail(email: String): Boolean {
-        return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
+        return AuthValidator.validateEmail(email)
     }
 
     fun validatePassword(password: String): Boolean {
-        return password.length >= 6
+        return AuthValidator.validatePassword(password)
     }
 }

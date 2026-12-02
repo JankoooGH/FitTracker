@@ -1,8 +1,11 @@
 package com.example.myapplication.ui.workout
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.data.ExerciseRepository
+import com.example.myapplication.data.local.AppDatabase
 import com.example.myapplication.model.AiTrainerParams
 import com.example.myapplication.model.BodyPartCategory
 import com.example.myapplication.model.Exercise
@@ -47,14 +50,28 @@ data class WorkoutPlansUiState(
     val toastMessage: String? = null
 )
 
-class WorkoutPlansViewModel : ViewModel() {
+private fun createDefaultRepository(application: Application): ExerciseRepository {
+    val authPrefs = AuthPreferences(application)
+    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
+    val appDb = AppDatabase.getInstance(application)
+    return ExerciseRepository(
+        planDao = appDb.workoutPlanDao(),
+        historyDao = appDb.completedWorkoutDao(),
+        userId = userId
+    )
+}
+
+class WorkoutPlansViewModel(
+    application: Application,
+    private val repository: ExerciseRepository = createDefaultRepository(application)
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(WorkoutPlansUiState())
     val uiState: StateFlow<WorkoutPlansUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            ExerciseRepository.plansState.collect { repositoryPlans ->
+            repository.plansState.collect { repositoryPlans ->
                 _uiState.update { it.copy(plans = repositoryPlans) }
             }
         }
@@ -85,12 +102,14 @@ class WorkoutPlansViewModel : ViewModel() {
     }
 
     fun generateAiPlan() {
-        val newPlans = ExerciseRepository.generateAiPlan(_uiState.value.aiParams)
-        _uiState.update {
-            it.copy(
-                isAiExpanded = false,
-                toastMessage = "Wygenerowano ${newPlans.size} zróżnicowane plany z AI!"
-            )
+        viewModelScope.launch {
+            val newPlans = repository.generateAiPlan(_uiState.value.aiParams)
+            _uiState.update {
+                it.copy(
+                    isAiExpanded = false,
+                    toastMessage = "Wygenerowano ${newPlans.size} zróżnicowane plany z AI!"
+                )
+            }
         }
     }
 
@@ -142,7 +161,7 @@ class WorkoutPlansViewModel : ViewModel() {
         _uiState.update {
             it.copy(
                 editingPlanExercises = it.editingPlanExercises + workoutEx,
-                navigationState = WorkoutNavigationState.EditPlan, // Navigate back to EDYCJA PLANU!
+                navigationState = WorkoutNavigationState.EditPlan,
                 toastMessage = "Dodano: ${exercise.name}"
             )
         }
@@ -207,20 +226,23 @@ class WorkoutPlansViewModel : ViewModel() {
             isAiGenerated = false
         )
 
-        ExerciseRepository.savePlan(planToSave)
-
-        _uiState.update {
-            it.copy(
-                navigationState = WorkoutNavigationState.PlanList,
-                toastMessage = if (currentState.editingPlanId != null) "Plan zaktualizowany" else "Zapisano nowy plan!"
-            )
+        viewModelScope.launch {
+            repository.savePlan(planToSave)
+            _uiState.update {
+                it.copy(
+                    navigationState = WorkoutNavigationState.PlanList,
+                    toastMessage = if (currentState.editingPlanId != null) "Plan zaktualizowany" else "Zapisano nowy plan!"
+                )
+            }
         }
     }
 
     fun deletePlan(planId: String) {
-        ExerciseRepository.deletePlan(planId)
-        _uiState.update {
-            it.copy(toastMessage = "Usunięto plan")
+        viewModelScope.launch {
+            repository.deletePlan(planId)
+            _uiState.update {
+                it.copy(toastMessage = "Usunięto plan")
+            }
         }
     }
 

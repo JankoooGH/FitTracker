@@ -1,45 +1,49 @@
 package com.example.myapplication
 
-import com.example.myapplication.data.AuthPreferences
-import org.junit.Assert.*
+import com.example.myapplication.data.AuthValidator
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AuthPreferencesTest {
 
     @Test
-    fun testEmailValidation() {
-        val validator = object {
-            fun validateEmail(email: String): Boolean {
-                return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
-            }
-        }
-
-        assertTrue(validator.validateEmail("jan.kowalski@gmail.com"))
-        assertTrue(validator.validateEmail("test@fittracker.pl"))
-        assertFalse(validator.validateEmail("invalid-email"))
-        assertFalse(validator.validateEmail(""))
+    fun validateEmail_validEmails_returnsTrue() {
+        assertTrue(AuthValidator.validateEmail("jan.kowalski@gmail.com"))
+        assertTrue(AuthValidator.validateEmail("user.test@domain.co.uk"))
+        assertTrue(AuthValidator.validateEmail("admin@fittracker.pl"))
     }
 
     @Test
-    fun testPasswordValidation() {
-        val validator = object {
-            fun validatePassword(pass: String): Boolean {
-                return pass.length >= 6
-            }
-        }
-
-        assertTrue(validator.validatePassword("password123"))
-        assertTrue(validator.validatePassword("123456"))
-        assertFalse(validator.validatePassword("12345"))
-        assertFalse(validator.validatePassword(""))
+    fun validateEmail_invalidEmails_returnsFalse() {
+        assertFalse(AuthValidator.validateEmail("invalid-email"))
+        assertFalse(AuthValidator.validateEmail("user@"))
+        assertFalse(AuthValidator.validateEmail("@domain.com"))
+        assertFalse(AuthValidator.validateEmail(""))
     }
 
     @Test
-    fun testFormValidationRules() {
-        val planTitleValid = "Trening Klatki"
-        val planTitleInvalid = ""
+    fun validatePassword_validPasswords_returnsTrue() {
+        assertTrue(AuthValidator.validatePassword("password123"))
+        assertTrue(AuthValidator.validatePassword("pass1234"))
+        assertTrue(AuthValidator.validatePassword("A1b2c3d4"))
+    }
 
-        assertTrue(planTitleValid.trim().isNotBlank())
-        assertFalse(planTitleInvalid.trim().isNotBlank())
+    @Test
+    fun validatePassword_invalidPasswords_returnsFalse() {
+        assertFalse(AuthValidator.validatePassword("password"))  // missing digit
+        assertFalse(AuthValidator.validatePassword("12345678"))  // missing letter
+        assertFalse(AuthValidator.validatePassword("short1"))    // under 8 chars
+        assertFalse(AuthValidator.validatePassword(""))          // empty
+    }
+
+    @Test
+    fun hashPassword_sameInput_verifiesSuccessfully() {
+        val password = "StrongPassword123"
+        val salt = AuthValidator.generateSalt()
+        val hash = AuthValidator.hashPassword(password, salt)
+
+        assertTrue(AuthValidator.verifyPassword(password, salt, hash))
+        assertFalse(AuthValidator.verifyPassword("WrongPassword123", salt, hash))
     }
 }

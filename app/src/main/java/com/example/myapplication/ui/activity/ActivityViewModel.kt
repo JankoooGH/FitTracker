@@ -1,14 +1,17 @@
 package com.example.myapplication.ui.activity
 
 import android.annotation.SuppressLint
+import android.app.Application
 import android.content.Context
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.data.ExerciseRepository
+import com.example.myapplication.data.local.AppDatabase
 import com.example.myapplication.model.CompletedWorkout
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,7 +36,21 @@ data class ActivityUiState(
     val toastMessage: String? = null
 )
 
-class ActivityViewModel : ViewModel() {
+private fun createDefaultRepository(application: Application): ExerciseRepository {
+    val authPrefs = AuthPreferences(application)
+    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
+    val appDb = AppDatabase.getInstance(application)
+    return ExerciseRepository(
+        planDao = appDb.workoutPlanDao(),
+        historyDao = appDb.completedWorkoutDao(),
+        userId = userId
+    )
+}
+
+class ActivityViewModel(
+    application: Application,
+    private val repository: ExerciseRepository = createDefaultRepository(application)
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(ActivityUiState())
     val uiState: StateFlow<ActivityUiState> = _uiState.asStateFlow()
@@ -105,7 +122,6 @@ class ActivityViewModel : ViewModel() {
                     locationListener!!
                 )
             } catch (e: Exception) {
-                // If real GPS throws, switch to demo
                 _uiState.update { it.copy(isDemoMode = true) }
             }
         }
@@ -163,12 +179,13 @@ class ActivityViewModel : ViewModel() {
             distanceKm = String.format(Locale.US, "%.2f", dist).toDouble()
         )
 
-        ExerciseRepository.addCompletedWorkout(completedWorkout)
-
-        _uiState.update {
-            ActivityUiState(
-                toastMessage = "Zapisano aktywność: ${completedWorkout.title} (${String.format(Locale.US, "%.2f", dist)} km)!"
-            )
+        viewModelScope.launch {
+            repository.addCompletedWorkout(completedWorkout)
+            _uiState.update {
+                ActivityUiState(
+                    toastMessage = "Zapisano aktywność: ${completedWorkout.title} (${String.format(Locale.US, "%.2f", dist)} km)!"
+                )
+            }
         }
     }
 

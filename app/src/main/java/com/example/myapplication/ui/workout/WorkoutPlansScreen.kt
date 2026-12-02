@@ -35,12 +35,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapplication.data.ExerciseCatalog
 import com.example.myapplication.data.ExerciseRepository
 import com.example.myapplication.model.BodyPartCategory
 import com.example.myapplication.model.Exercise
@@ -185,7 +187,8 @@ fun PlanListContent(
             onClick = onStartNewPlan,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .height(52.dp)
+                .testTag("btn_new_plan"),
             colors = ButtonDefaults.buttonColors(containerColor = PrimaryTeal),
             shape = RoundedCornerShape(26.dp)
         ) {
@@ -499,13 +502,14 @@ fun DarkInputField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    modifier: Modifier = Modifier
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         placeholder = { Text(placeholder, color = TextSecondary.copy(alpha = 0.6f), fontSize = 13.sp) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -662,7 +666,8 @@ fun EditPlanContent(
                 DarkInputField(
                     value = state.editingPlanTitle,
                     onValueChange = onTitleChange,
-                    placeholder = "Nazwa planu"
+                    placeholder = "Nazwa planu",
+                    modifier = Modifier.testTag("input_plan_title")
                 )
 
                 // Row: Dzień & Godzina
@@ -798,7 +803,9 @@ fun EditPlanContent(
                         onClick = onSave,
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryTeal),
                         shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.height(44.dp)
+                        modifier = Modifier
+                            .height(44.dp)
+                            .testTag("btn_save_plan")
                     ) {
                         Text(
                             text = "Zapisz plan",
@@ -976,7 +983,7 @@ fun SelectBodyPartContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
         ) {
-            items(ExerciseRepository.bodyParts) { category ->
+            items(ExerciseCatalog.bodyParts) { category ->
                 BodyPartCard(
                     category = category,
                     onClick = { onSelectCategory(category) }
@@ -1084,7 +1091,7 @@ fun SelectExerciseContent(
     onAddExercise: (Exercise) -> Unit
 ) {
     val exercises = remember(bodyPart) {
-        ExerciseRepository.getExercisesForBodyPart(bodyPart.id)
+        ExerciseCatalog.getExercisesForBodyPart(bodyPart.id)
     }
 
     Column(

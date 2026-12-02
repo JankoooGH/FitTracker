@@ -1,8 +1,11 @@
 package com.example.myapplication.ui.statistics
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.data.ExerciseRepository
+import com.example.myapplication.data.local.AppDatabase
 import com.example.myapplication.model.CompletedWorkout
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,20 +26,33 @@ data class StatisticsUiState(
     val isReminderEnabled: Boolean = true
 )
 
-class StatisticsViewModel : ViewModel() {
+private fun createDefaultRepository(application: Application): ExerciseRepository {
+    val authPrefs = AuthPreferences(application)
+    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
+    val appDb = AppDatabase.getInstance(application)
+    return ExerciseRepository(
+        planDao = appDb.workoutPlanDao(),
+        historyDao = appDb.completedWorkoutDao(),
+        userId = userId
+    )
+}
+
+class StatisticsViewModel(
+    application: Application,
+    private val repository: ExerciseRepository = createDefaultRepository(application)
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(StatisticsUiState())
     val uiState: StateFlow<StatisticsUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            ExerciseRepository.historyState.collect { historyList ->
+            repository.historyState.collect { historyList ->
                 val workoutsCount = historyList.size
                 val totalMins = historyList.sumOf { it.durationMinutes }
                 val hours = totalMins / 60
                 val distance = historyList.sumOf { it.distanceKm ?: 0.0 }
 
-                // Extract all unique logged exercise names
                 val exercisesFromHistory = historyList.flatMap { it.loggedSets }
                     .map { it.exerciseName }
                     .distinct()
@@ -44,7 +60,7 @@ class StatisticsViewModel : ViewModel() {
                 val allAvailable = if (exercisesFromHistory.isNotEmpty()) {
                     exercisesFromHistory
                 } else {
-                    ExerciseRepository.exercisesDatabase.map { it.name }.take(6)
+                    repository.exercisesDatabase.map { it.name }.take(6)
                 }
 
                 val currentSel = _uiState.value.selectedExercise.ifBlank { allAvailable.firstOrNull() ?: "Wyciskanie sztangi" }
@@ -77,7 +93,7 @@ class StatisticsViewModel : ViewModel() {
             val setsForEx = workout.loggedSets.filter { it.exerciseName.equals(exerciseName, ignoreCase = true) }
             if (setsForEx.isNotEmpty()) {
                 val maxWeight = setsForEx.maxOf { it.weightKg }
-                val dateLabel = workout.dateText.take(5) // e.g. "25.11"
+                val dateLabel = workout.dateText.take(5)
                 points.add(dateLabel to maxWeight)
             }
         }

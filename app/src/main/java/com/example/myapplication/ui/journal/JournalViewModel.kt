@@ -1,8 +1,11 @@
 package com.example.myapplication.ui.journal
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.data.ExerciseRepository
+import com.example.myapplication.data.local.AppDatabase
 import com.example.myapplication.model.CompletedWorkout
 import com.example.myapplication.model.LoggedSet
 import com.example.myapplication.model.WorkoutExercise
@@ -45,14 +48,28 @@ data class JournalUiState(
     val toastMessage: String? = null
 )
 
-class JournalViewModel : ViewModel() {
+private fun createDefaultRepository(application: Application): ExerciseRepository {
+    val authPrefs = AuthPreferences(application)
+    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
+    val appDb = AppDatabase.getInstance(application)
+    return ExerciseRepository(
+        planDao = appDb.workoutPlanDao(),
+        historyDao = appDb.completedWorkoutDao(),
+        userId = userId
+    )
+}
+
+class JournalViewModel(
+    application: Application,
+    private val repository: ExerciseRepository = createDefaultRepository(application)
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(JournalUiState())
     val uiState: StateFlow<JournalUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            ExerciseRepository.plansState.collect { repositoryPlans ->
+            repository.plansState.collect { repositoryPlans ->
                 _uiState.update { state ->
                     val upcoming = repositoryPlans.firstOrNull() ?: state.upcomingPlan
                     state.copy(
@@ -64,7 +81,7 @@ class JournalViewModel : ViewModel() {
         }
 
         viewModelScope.launch {
-            ExerciseRepository.historyState.collect { repositoryHistory ->
+            repository.historyState.collect { repositoryHistory ->
                 val count = repositoryHistory.size
                 val kcal = repositoryHistory.sumOf { (it.durationMinutes * 8) + ((it.volumeKg ?: 0.0) / 10).toInt() }
                 _uiState.update { state ->
@@ -205,13 +222,14 @@ class JournalViewModel : ViewModel() {
             loggedSets = session.loggedSets
         )
 
-        ExerciseRepository.addCompletedWorkout(completedWorkout)
-
-        _uiState.update { state ->
-            state.copy(
-                activeWorkout = null,
-                toastMessage = "Zakończono trening: ${session.plan.title}!"
-            )
+        viewModelScope.launch {
+            repository.addCompletedWorkout(completedWorkout)
+            _uiState.update { state ->
+                state.copy(
+                    activeWorkout = null,
+                    toastMessage = "Zakończono trening: ${session.plan.title}!"
+                )
+            }
         }
     }
 
@@ -234,19 +252,23 @@ class JournalViewModel : ViewModel() {
     }
 
     fun confirmClearHistory() {
-        ExerciseRepository.clearHistory()
-        _uiState.update {
-            it.copy(
-                isClearHistoryDialogVisible = false,
-                toastMessage = "Wyczyszczono historię treningów"
-            )
+        viewModelScope.launch {
+            repository.clearHistory()
+            _uiState.update {
+                it.copy(
+                    isClearHistoryDialogVisible = false,
+                    toastMessage = "Wyczyszczono historię treningów"
+                )
+            }
         }
     }
 
     fun deleteHistoryItem(historyId: String) {
-        ExerciseRepository.deleteHistoryItem(historyId)
-        _uiState.update {
-            it.copy(toastMessage = "Usunięto wpis z historii")
+        viewModelScope.launch {
+            repository.deleteHistoryItem(historyId)
+            _uiState.update {
+                it.copy(toastMessage = "Usunięto wpis z historii")
+            }
         }
     }
 

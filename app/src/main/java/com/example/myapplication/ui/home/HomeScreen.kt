@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -97,6 +98,7 @@ fun HomeScreen(onLogout: () -> Unit = {}) {
                         label = { Text(screen.title) },
                         selected = selected,
                         onClick = { selectedScreen = screen },
+                        modifier = Modifier.testTag("nav_tab_${screen.route}"),
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = PrimaryTeal,
                             selectedTextColor = PrimaryTeal,
