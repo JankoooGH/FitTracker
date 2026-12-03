@@ -50,7 +50,7 @@ class WorkoutPlansViewModelTest {
 
         val toast = viewModel.uiState.value.toastMessage
         assertNotNull(toast)
-        assertTrue(toast!!.contains("Błąd"))
+        assertTrue(toast!!.contains("Nie udało się"))
     }
 
     @Test

@@ -26,20 +26,9 @@ data class StatisticsUiState(
     val isReminderEnabled: Boolean = true
 )
 
-private fun createDefaultRepository(application: Application): ExerciseRepository {
-    val authPrefs = AuthPreferences(application)
-    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
-    val appDb = AppDatabase.getInstance(application)
-    return ExerciseRepository(
-        planDao = appDb.workoutPlanDao(),
-        historyDao = appDb.completedWorkoutDao(),
-        userId = userId
-    )
-}
-
 class StatisticsViewModel(
     application: Application,
-    private val repository: ExerciseRepository = createDefaultRepository(application)
+    private val repository: ExerciseRepository
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(StatisticsUiState())

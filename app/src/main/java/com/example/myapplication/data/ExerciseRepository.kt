@@ -41,7 +41,7 @@ class ExerciseRepository(
     }
 
     suspend fun deletePlan(planId: String) {
-        planDao.deletePlanById(planId)
+        planDao.deletePlanById(planId, userId)
     }
 
     suspend fun addCompletedWorkout(workout: CompletedWorkout) {
@@ -49,11 +49,11 @@ class ExerciseRepository(
     }
 
     suspend fun deleteHistoryItem(historyId: String) {
-        historyDao.deleteWorkoutById(historyId)
+        historyDao.deleteWorkoutById(historyId, userId)
     }
 
     suspend fun clearHistory() {
-        historyDao.deleteAllHistory()
+        historyDao.deleteAllHistory(userId)
     }
 
     // Comprehensive AI Trainer Plan Generator

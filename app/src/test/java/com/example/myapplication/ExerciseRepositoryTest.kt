@@ -36,10 +36,13 @@ class FakeWorkoutPlanDao : WorkoutPlanDao {
         return plansList.map { 1L }
     }
 
-    override suspend fun deletePlanById(id: String): Int {
-        val removed = plans.remove(id)
-        _flow.value = plans.values.toList()
-        return if (removed != null) 1 else 0
+    override suspend fun deletePlanById(id: String, userId: String): Int {
+        val plan = plans[id]
+        return if (plan != null && plan.userId == userId) {
+            plans.remove(id)
+            _flow.value = plans.values.toList()
+            1
+        } else 0
     }
 
     override fun getAllPlans(userId: String): Flow<List<WorkoutPlanEntity>> {
@@ -57,17 +60,20 @@ class FakeCompletedWorkoutDao : CompletedWorkoutDao {
         return 1L
     }
 
-    override suspend fun deleteWorkoutById(id: String): Int {
-        val removed = workouts.remove(id)
-        _flow.value = workouts.values.toList()
-        return if (removed != null) 1 else 0
+    override suspend fun deleteWorkoutById(id: String, userId: String): Int {
+        val workout = workouts[id]
+        return if (workout != null && workout.userId == userId) {
+            workouts.remove(id)
+            _flow.value = workouts.values.toList()
+            1
+        } else 0
     }
 
-    override suspend fun deleteAllHistory(): Int {
-        val size = workouts.size
-        workouts.clear()
-        _flow.value = emptyList()
-        return size
+    override suspend fun deleteAllHistory(userId: String): Int {
+        val toRemove = workouts.values.filter { it.userId == userId }.map { it.id }
+        toRemove.forEach { workouts.remove(it) }
+        _flow.value = workouts.values.toList()
+        return toRemove.size
     }
 
     override fun getAllHistory(userId: String): Flow<List<CompletedWorkoutEntity>> {

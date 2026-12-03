@@ -10,25 +10,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import coil3.compose.SubcomposeAsyncImage
 import com.example.myapplication.model.Exercise
 import com.example.myapplication.ui.theme.CardBorder
 import com.example.myapplication.ui.theme.DarkSurface
@@ -47,7 +48,7 @@ fun ExerciseThumbnail(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFF8B0000), // Dark red / crimson background like in screenshot 4
+                        Color(0xFF8B0000),
                         Color(0xFF3A0000)
                     )
                 )
@@ -64,65 +65,42 @@ fun ExerciseThumbnail(
 
             when (imageResType) {
                 "plank" -> {
-                    // Head
                     drawCircle(colorBody, radius = 4f, center = Offset(w * 0.2f, h * 0.4f))
-                    // Body line
                     drawLine(colorBody, start = Offset(w * 0.2f, h * 0.4f), end = Offset(w * 0.75f, h * 0.45f), strokeWidth = 5f)
-                    // Arms (elbow on floor)
                     drawLine(colorTeal, start = Offset(w * 0.25f, h * 0.42f), end = Offset(w * 0.28f, h * 0.65f), strokeWidth = 3f)
                     drawLine(colorTeal, start = Offset(w * 0.28f, h * 0.65f), end = Offset(w * 0.4f, h * 0.65f), strokeWidth = 3f)
-                    // Legs
                     drawLine(colorBody, start = Offset(w * 0.75f, h * 0.45f), end = Offset(w * 0.85f, h * 0.65f), strokeWidth = 4f)
-                    // Floor line
                     drawLine(Color.Gray, start = Offset(w * 0.1f, h * 0.7f), end = Offset(w * 0.9f, h * 0.7f), strokeWidth = 2f)
                 }
                 "crunches" -> {
-                    // Floor
                     drawLine(Color.Gray, start = Offset(w * 0.1f, h * 0.75f), end = Offset(w * 0.9f, h * 0.75f), strokeWidth = 2f)
-                    // Torso inclined up
                     drawLine(colorBody, start = Offset(w * 0.25f, h * 0.6f), end = Offset(w * 0.5f, h * 0.73f), strokeWidth = 5f)
-                    // Head
                     drawCircle(colorBody, radius = 4f, center = Offset(w * 0.2f, h * 0.5f))
-                    // Bent legs
                     drawLine(colorBody, start = Offset(w * 0.5f, h * 0.73f), end = Offset(w * 0.65f, h * 0.45f), strokeWidth = 4f)
                     drawLine(colorBody, start = Offset(w * 0.65f, h * 0.45f), end = Offset(w * 0.75f, h * 0.75f), strokeWidth = 4f)
                 }
                 "leg_raises" -> {
-                    // Hanging bar
                     drawLine(Color.White, start = Offset(w * 0.2f, h * 0.15f), end = Offset(w * 0.8f, h * 0.15f), strokeWidth = 3f)
-                    // Arms up
                     drawLine(colorBody, start = Offset(w * 0.4f, h * 0.15f), end = Offset(w * 0.5f, h * 0.35f), strokeWidth = 4f)
-                    // Head
                     drawCircle(colorBody, radius = 4f, center = Offset(w * 0.5f, h * 0.38f))
-                    // Torso vertical
                     drawLine(colorBody, start = Offset(w * 0.5f, h * 0.38f), end = Offset(w * 0.5f, h * 0.65f), strokeWidth = 5f)
-                    // Raised legs horizontal
                     drawLine(colorTeal, start = Offset(w * 0.5f, h * 0.65f), end = Offset(w * 0.85f, h * 0.65f), strokeWidth = 4f)
                 }
                 "russian_twist" -> {
-                    // Head
                     drawCircle(colorBody, radius = 4f, center = Offset(w * 0.35f, h * 0.35f))
-                    // V-sit body
                     drawLine(colorBody, start = Offset(w * 0.35f, h * 0.35f), end = Offset(w * 0.5f, h * 0.7f), strokeWidth = 5f)
                     drawLine(colorBody, start = Offset(w * 0.5f, h * 0.7f), end = Offset(w * 0.75f, h * 0.5f), strokeWidth = 4f)
-                    // Arms holding weight
                     drawCircle(colorAccent, radius = 5f, center = Offset(w * 0.55f, h * 0.45f))
                 }
                 "bench_press" -> {
-                    // Bench
                     drawLine(Color.Gray, start = Offset(w * 0.15f, h * 0.65f), end = Offset(w * 0.85f, h * 0.65f), strokeWidth = 3f)
-                    // Person lying down
                     drawLine(colorBody, start = Offset(w * 0.2f, h * 0.6f), end = Offset(w * 0.7f, h * 0.6f), strokeWidth = 5f)
-                    // Barbell overhead
                     drawLine(Color.Yellow, start = Offset(w * 0.45f, h * 0.25f), end = Offset(w * 0.45f, h * 0.25f), strokeWidth = 2f)
                     drawCircle(Color.Yellow, radius = 5f, center = Offset(w * 0.45f, h * 0.25f))
                 }
                 "squat" -> {
-                    // Squatting figure
                     drawCircle(colorBody, radius = 4f, center = Offset(w * 0.5f, h * 0.3f))
-                    // Barbell on shoulders
                     drawLine(Color.Yellow, start = Offset(w * 0.2f, h * 0.32f), end = Offset(w * 0.8f, h * 0.32f), strokeWidth = 4f)
-                    // Bent legs
                     val path = Path().apply {
                         moveTo(w * 0.5f, h * 0.35f)
                         lineTo(w * 0.35f, h * 0.55f)
@@ -131,7 +109,6 @@ fun ExerciseThumbnail(
                     drawPath(path, color = colorBody, style = Stroke(width = 4f))
                 }
                 else -> {
-                    // Default fitness icon graphic
                     drawCircle(colorTeal, radius = 6f, center = Offset(w * 0.5f, h * 0.4f))
                     drawLine(colorBody, start = Offset(w * 0.25f, h * 0.7f), end = Offset(w * 0.75f, h * 0.7f), strokeWidth = 3f)
                 }
@@ -197,27 +174,67 @@ fun ExercisePreviewDialog(
                     }
                 }
 
-                // Illustration Preview Banner
+                // Illustration / Image Preview Banner
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(140.dp)
+                        .height(180.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF700000),
-                                    Color(0xFF220000)
+                                    Color(0xFF15222D),
+                                    Color(0xFF0B1218)
                                 )
                             )
                         )
-                        .border(1.dp, Color(0xFF501515), RoundedCornerShape(14.dp)),
+                        .border(1.dp, CardBorder, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    ExerciseThumbnail(
-                        imageResType = exercise.imageResType,
-                        modifier = Modifier.size(160.dp, 100.dp)
-                    )
+                    if (exercise.gifUrl != null) {
+                        SubcomposeAsyncImage(
+                            model = exercise.gifUrl,
+                            contentDescription = exercise.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Fit,
+                            loading = {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(
+                                        color = PrimaryTeal,
+                                        modifier = Modifier.size(32.dp)
+                                    )
+                                }
+                            },
+                            error = {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Warning,
+                                        contentDescription = null,
+                                        tint = TextSecondary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Nie udało się wczytać obrazu",
+                                        fontSize = 12.sp,
+                                        color = TextSecondary
+                                    )
+                                }
+                            }
+                        )
+                    } else {
+                        ExerciseThumbnail(
+                            imageResType = exercise.imageResType,
+                            modifier = Modifier.size(160.dp, 100.dp)
+                        )
+                    }
                 }
 
                 // Title & Subtitle
@@ -274,8 +291,7 @@ fun ExercisePreviewDialog(
                             exercise.targetMuscles.forEach { muscle ->
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
-                                    color = PrimaryTeal.copy(alpha = 0.15f),
-                                    border = Stroke(1f).let { null }
+                                    color = PrimaryTeal.copy(alpha = 0.15f)
                                 ) {
                                     Text(
                                         text = muscle,

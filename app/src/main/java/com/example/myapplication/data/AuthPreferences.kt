@@ -22,7 +22,7 @@ class AuthPreferences(context: Context) {
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )
         } catch (e: Exception) {
-            context.getSharedPreferences("fittracker_auth_prefs_fallback", Context.MODE_PRIVATE)
+            throw SecurityException("Błąd szyfrowania pamięci urządzenia: ${e.message}", e)
         }
     }
 
@@ -31,6 +31,7 @@ class AuthPreferences(context: Context) {
         private const val KEY_REMEMBER_ME = "remember_me"
         private const val KEY_SAVED_EMAIL = "saved_email"
         private const val KEY_SAVED_NAME = "saved_name"
+        private const val KEY_CURRENT_USER_EMAIL = "current_user_email"
         private const val KEY_USER_PASSWORD_HASH = "user_password_hash_"
     }
 
@@ -56,6 +57,16 @@ class AuthPreferences(context: Context) {
         get() = prefs.getString(KEY_SAVED_NAME, "Jan Kowalski") ?: "Jan Kowalski"
         set(value) {
             prefs.edit().putString(KEY_SAVED_NAME, value).apply()
+        }
+
+    var currentUserId: String?
+        get() = prefs.getString(KEY_CURRENT_USER_EMAIL, null)
+        private set(value) {
+            if (value != null) {
+                prefs.edit().putString(KEY_CURRENT_USER_EMAIL, value).apply()
+            } else {
+                prefs.edit().remove(KEY_CURRENT_USER_EMAIL).apply()
+            }
         }
 
     fun registerUser(email: String, pass: String, name: String): Boolean {
@@ -105,6 +116,7 @@ class AuthPreferences(context: Context) {
     fun saveSession(email: String, remember: Boolean, name: String = "Jan Kowalski") {
         rememberMe = remember
         isLoggedIn = true
+        currentUserId = email
         if (remember) {
             savedEmail = email
         }
@@ -115,10 +127,11 @@ class AuthPreferences(context: Context) {
 
     fun clearSession() {
         isLoggedIn = false
+        currentUserId = null
     }
 
     fun isAutoLoginActive(): Boolean {
-        return isLoggedIn && rememberMe
+        return isLoggedIn && rememberMe && !currentUserId.isNullOrBlank()
     }
 
     fun validateEmail(email: String): Boolean {

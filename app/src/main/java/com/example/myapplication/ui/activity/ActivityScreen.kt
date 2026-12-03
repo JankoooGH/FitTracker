@@ -37,20 +37,31 @@ import com.example.myapplication.ui.theme.CardBorder
 import com.example.myapplication.ui.theme.DarkBackground
 import com.example.myapplication.ui.theme.DarkSurface
 import com.example.myapplication.ui.theme.DarkSurfaceVariant
+import android.app.Application
+import com.example.myapplication.data.AuthPreferences
+import com.example.myapplication.ui.FitTrackerViewModelFactory
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.example.myapplication.ui.theme.PrimaryTeal
 import com.example.myapplication.ui.theme.TextSecondary
 
 @Composable
 fun ActivityScreen(
-    viewModel: ActivityViewModel = viewModel()
+    viewModel: ActivityViewModel = run {
+        val context = LocalContext.current
+        val application = context.applicationContext as Application
+        val authPrefs = remember { AuthPreferences(context) }
+        val userId = authPrefs.currentUserId ?: "anonymous"
+        val factory = remember(userId) { FitTrackerViewModelFactory(application) }
+        viewModel(key = userId, factory = factory)
+    }
 ) {
     val state by viewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
     LaunchedEffect(state.toastMessage) {
         state.toastMessage?.let { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            snackbarHostState.showSnackbar(msg)
             viewModel.clearToast()
         }
     }
@@ -73,14 +84,19 @@ fun ActivityScreen(
         String.format(java.util.Locale.getDefault(), "%d:%02d", mins, secs)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DarkBackground)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = DarkBackground
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(DarkBackground)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
         // Header ("PIĄTEK, 27.11 / Aktywność / JA")
         Row(
             modifier = Modifier
@@ -328,6 +344,7 @@ fun ActivityScreen(
             }
         }
     }
+}
 }
 
 @Composable

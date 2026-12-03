@@ -48,20 +48,9 @@ data class JournalUiState(
     val toastMessage: String? = null
 )
 
-private fun createDefaultRepository(application: Application): ExerciseRepository {
-    val authPrefs = AuthPreferences(application)
-    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
-    val appDb = AppDatabase.getInstance(application)
-    return ExerciseRepository(
-        planDao = appDb.workoutPlanDao(),
-        historyDao = appDb.completedWorkoutDao(),
-        userId = userId
-    )
-}
-
 class JournalViewModel(
     application: Application,
-    private val repository: ExerciseRepository = createDefaultRepository(application)
+    private val repository: ExerciseRepository
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(JournalUiState())
@@ -223,12 +212,16 @@ class JournalViewModel(
         )
 
         viewModelScope.launch {
-            repository.addCompletedWorkout(completedWorkout)
-            _uiState.update { state ->
-                state.copy(
-                    activeWorkout = null,
-                    toastMessage = "Zakończono trening: ${session.plan.title}!"
-                )
+            try {
+                repository.addCompletedWorkout(completedWorkout)
+                _uiState.update { state ->
+                    state.copy(
+                        activeWorkout = null,
+                        toastMessage = "Zakończono trening: ${session.plan.title}!"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(toastMessage = "Nie udało się zapisać treningu") }
             }
         }
     }
@@ -253,21 +246,34 @@ class JournalViewModel(
 
     fun confirmClearHistory() {
         viewModelScope.launch {
-            repository.clearHistory()
-            _uiState.update {
-                it.copy(
-                    isClearHistoryDialogVisible = false,
-                    toastMessage = "Wyczyszczono historię treningów"
-                )
+            try {
+                repository.clearHistory()
+                _uiState.update {
+                    it.copy(
+                        isClearHistoryDialogVisible = false,
+                        toastMessage = "Wyczyszczono historię treningów"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isClearHistoryDialogVisible = false,
+                        toastMessage = "Nie udało się wyczyścić historii"
+                    )
+                }
             }
         }
     }
 
     fun deleteHistoryItem(historyId: String) {
         viewModelScope.launch {
-            repository.deleteHistoryItem(historyId)
-            _uiState.update {
-                it.copy(toastMessage = "Usunięto wpis z historii")
+            try {
+                repository.deleteHistoryItem(historyId)
+                _uiState.update {
+                    it.copy(toastMessage = "Usunięto wpis z historii")
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(toastMessage = "Nie udało się usunąć wpisu z historii") }
             }
         }
     }

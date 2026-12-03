@@ -65,6 +65,10 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.gson)
 
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.navigation.compose)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

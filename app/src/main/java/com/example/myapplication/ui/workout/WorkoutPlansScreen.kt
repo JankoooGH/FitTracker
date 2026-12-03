@@ -42,13 +42,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import android.app.Application
+import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.data.ExerciseCatalog
-import com.example.myapplication.data.ExerciseRepository
 import com.example.myapplication.model.BodyPartCategory
 import com.example.myapplication.model.Exercise
 import com.example.myapplication.model.FitnessLevel
 import com.example.myapplication.model.WorkoutExercise
 import com.example.myapplication.model.WorkoutPlan
+import com.example.myapplication.ui.FitTrackerViewModelFactory
 import com.example.myapplication.ui.theme.CardBorder
 import com.example.myapplication.ui.theme.DarkBackground
 import com.example.myapplication.ui.theme.DarkSurface
@@ -63,14 +65,21 @@ val OrangeBadgeColor = Color(0xFFFF5722)
 
 @Composable
 fun WorkoutPlansScreen(
-    viewModel: WorkoutPlansViewModel = viewModel()
+    viewModel: WorkoutPlansViewModel = run {
+        val context = LocalContext.current
+        val application = context.applicationContext as Application
+        val authPrefs = remember { AuthPreferences(context) }
+        val userId = authPrefs.currentUserId ?: "anonymous"
+        val factory = remember(userId) { FitTrackerViewModelFactory(application) }
+        viewModel(key = userId, factory = factory)
+    }
 ) {
     val state by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.toastMessage) {
         state.toastMessage?.let { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            snackbarHostState.showSnackbar(msg)
             viewModel.clearToast()
         }
     }
@@ -86,57 +95,63 @@ fun WorkoutPlansScreen(
         )
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(DarkBackground)
-    ) {
-        when (val nav = state.navigationState) {
-            is WorkoutNavigationState.PlanList -> {
-                PlanListContent(
-                    state = state,
-                    onToggleAiExpanded = { viewModel.toggleAiExpanded() },
-                    onSelectLevel = { viewModel.updateAiLevel(it) },
-                    onGoalChange = { viewModel.updateAiGoal(it) },
-                    onDaysChange = { viewModel.updateAiDays(it.toIntOrNull() ?: 3) },
-                    onEquipmentChange = { viewModel.updateAiEquipment(it) },
-                    onNotesChange = { viewModel.updateAiNotes(it) },
-                    onGenerateAiPlan = { viewModel.generateAiPlan() },
-                    onStartNewPlan = { viewModel.startNewPlan() },
-                    onEditPlan = { viewModel.editExistingPlan(it) },
-                    onDeletePlan = { viewModel.deletePlan(it.id) }
-                )
-            }
-            is WorkoutNavigationState.EditPlan -> {
-                EditPlanContent(
-                    state = state,
-                    onTitleChange = { viewModel.updateEditingTitle(it) },
-                    onDayChange = { viewModel.updateEditingDay(it) },
-                    onTimeChange = { viewModel.updateEditingTime(it) },
-                    onOpenAddExercise = { viewModel.openSelectBodyPart() },
-                    onRemoveExercise = { viewModel.removeExerciseFromEditingPlan(it) },
-                    onSetsChange = { id, sets -> viewModel.updateWorkoutExerciseSets(id, sets) },
-                    onRepsChange = { id, reps -> viewModel.updateWorkoutExerciseReps(id, reps) },
-                    onSave = { viewModel.saveCurrentPlan() },
-                    onCancel = { viewModel.cancelEdit() }
-                )
-            }
-            is WorkoutNavigationState.SelectBodyPart -> {
-                SelectBodyPartContent(
-                    customExerciseName = state.customExerciseName,
-                    onCustomNameChange = { viewModel.updateCustomExerciseName(it) },
-                    onAddCustom = { viewModel.addCustomExercise() },
-                    onSelectCategory = { bodyPart -> viewModel.openSelectExercise(bodyPart) },
-                    onClose = { viewModel.cancelEdit() } // Back to EditPlan
-                )
-            }
-            is WorkoutNavigationState.SelectExercise -> {
-                SelectExerciseContent(
-                    bodyPart = nav.bodyPart,
-                    onBack = { viewModel.openSelectBodyPart() },
-                    onExerciseClick = { exercise -> viewModel.showExercisePreview(exercise) },
-                    onAddExercise = { exercise -> viewModel.addExerciseToEditingPlan(exercise) }
-                )
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = DarkBackground
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(DarkBackground)
+        ) {
+            when (val nav = state.navigationState) {
+                is WorkoutNavigationState.PlanList -> {
+                    PlanListContent(
+                        state = state,
+                        onToggleAiExpanded = { viewModel.toggleAiExpanded() },
+                        onSelectLevel = { viewModel.updateAiLevel(it) },
+                        onGoalChange = { viewModel.updateAiGoal(it) },
+                        onDaysChange = { viewModel.updateAiDays(it.toIntOrNull() ?: 3) },
+                        onEquipmentChange = { viewModel.updateAiEquipment(it) },
+                        onNotesChange = { viewModel.updateAiNotes(it) },
+                        onGenerateAiPlan = { viewModel.generateAiPlan() },
+                        onStartNewPlan = { viewModel.startNewPlan() },
+                        onEditPlan = { viewModel.editExistingPlan(it) },
+                        onDeletePlan = { viewModel.deletePlan(it.id) }
+                    )
+                }
+                is WorkoutNavigationState.EditPlan -> {
+                    EditPlanContent(
+                        state = state,
+                        onTitleChange = { viewModel.updateEditingTitle(it) },
+                        onDayChange = { viewModel.updateEditingDay(it) },
+                        onTimeChange = { viewModel.updateEditingTime(it) },
+                        onOpenAddExercise = { viewModel.openSelectBodyPart() },
+                        onRemoveExercise = { viewModel.removeExerciseFromEditingPlan(it) },
+                        onSetsChange = { id, sets -> viewModel.updateWorkoutExerciseSets(id, sets) },
+                        onRepsChange = { id, reps -> viewModel.updateWorkoutExerciseReps(id, reps) },
+                        onSave = { viewModel.saveCurrentPlan() },
+                        onCancel = { viewModel.cancelEdit() }
+                    )
+                }
+                is WorkoutNavigationState.SelectBodyPart -> {
+                    SelectBodyPartContent(
+                        customExerciseName = state.customExerciseName,
+                        onCustomNameChange = { viewModel.updateCustomExerciseName(it) },
+                        onAddCustom = { viewModel.addCustomExercise() },
+                        onSelectCategory = { bodyPart -> viewModel.openSelectExercise(bodyPart) },
+                        onClose = { viewModel.cancelEdit() }
+                    )
+                }
+                is WorkoutNavigationState.SelectExercise -> {
+                    SelectExerciseContent(
+                        bodyPart = nav.bodyPart,
+                        onBack = { viewModel.openSelectBodyPart() },
+                        onExerciseClick = { exercise -> viewModel.showExercisePreview(exercise) },
+                        onAddExercise = { exercise -> viewModel.addExerciseToEditingPlan(exercise) }
+                    )
+                }
             }
         }
     }

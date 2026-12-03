@@ -36,13 +36,13 @@ class AuthScreenTest {
             AuthScreen(onAuthSuccess = {})
         }
 
-        // Enter valid email but short password
+        // Enter valid email but wrong password
         composeTestRule.onNodeWithTag("input_email").performTextInput("jan.kowalski@gmail.com")
         composeTestRule.onNodeWithTag("input_password").performTextInput("123")
         composeTestRule.onNodeWithTag("btn_submit").performClick()
 
         // Verify error message is shown
         composeTestRule.onNodeWithTag("text_error_message").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Nieprawidłowy e-mail lub hasło!").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Nieprawidłowy adres e-mail lub hasło!").assertIsDisplayed()
     }
 }

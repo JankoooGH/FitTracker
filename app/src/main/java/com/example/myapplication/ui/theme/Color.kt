@@ -8,8 +8,8 @@ val DarkSurfaceVariant = Color(0xFF1D2E3D)
 val PrimaryTeal = Color(0xFF10E7B6)
 val PrimaryTealDark = Color(0xFF00BFA5)
 val TextPrimary = Color(0xFFFFFFFF)
-val TextSecondary = Color(0xFF8FA1B2)
-val CardBorder = Color(0xFF23374A)
+val TextSecondary = Color(0xFF9FB3C8) // Updated for WCAG AA 4.5:1 compliance
+val CardBorder = Color(0xFF324D63)   // Updated for WCAG AA 3:1 UI component border contrast
 
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)

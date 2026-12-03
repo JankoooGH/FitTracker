@@ -1,3 +1,82 @@
 <resources>
     <string name="app_name">FitTracker</string>
+    <string name="error_invalid_email">Podaj prawidłowy adres e-mail!</string>
+    <string name="error_invalid_credentials">Nieprawidłowy adres e-mail lub hasło!</string>
+    <string name="error_empty_name">Imię i nazwisko nie może być puste!</string>
+    <string name="error_weak_password">Hasło musi mieć min. 8 znaków, co najmniej jedną cyfrę i jedną literę!</string>
+    <string name="error_passwords_dont_match">Hasła nie są identyczne!</string>
+    <string name="error_registration_failed">Błąd rejestracji. Sprawdź wprowadzony adres e-mail.</string>
+
+    <!-- Navigation & Tabs -->
+    <string name="tab_journal">Dziennik</string>
+    <string name="tab_plans">Plany</string>
+    <string name="tab_activity">Aktywność</string>
+    <string name="tab_statistics">Statystyki</string>
+    <string name="desc_profile_menu">Menu profilu użytkownika</string>
+    <string name="desc_logout">Wyloguj się z aplikacji</string>
+    <string name="desc_back_arrow">Powrót do poprzedniego ekranu</string>
+    <string name="desc_exercise_thumbnail">Miniatura wizualizacji ćwiczenia</string>
+    <string name="desc_close_dialog">Zamknij okno dialogowe</string>
+
+    <!-- Workout Plans -->
+    <string name="title_workout_plans">Plany treningowe</string>
+    <string name="btn_new_plan">+ Nowy plan</string>
+    <string name="title_ai_trainer">TRENER AI</string>
+    <string name="ai_banner_text">Nie wiesz od czego zacząć? AI ułoży plan pod Twój poziom i cel. Możesz go potem dowolnie zmienić.</string>
+    <string name="btn_generate_ai">Ułóż plan z AI</string>
+    <string name="label_goal">CEL TRENINGOWY</string>
+    <string name="label_equipment">SPRZĘT</string>
+    <string name="label_notes">UWAGI / KONTUZJE</string>
+    <string name="btn_generate_plan_now">Generuj spersonalizowany plan</string>
+    <string name="title_edit_plan">EDYCJA PLANU</string>
+    <string name="placeholder_plan_title">Nazwa planu</string>
+    <string name="btn_save_plan">Zapisz plan</string>
+    <string name="btn_cancel">Anuluj</string>
+    <string name="btn_add_exercise">+ Dodaj ćwiczenie</string>
+    <string name="title_select_body_part">Wybierz partię mięśniową</string>
+    <string name="label_or_custom">ALBO WPISZ WŁASNE</string>
+    <string name="placeholder_custom_exercise">Nazwa ćwiczenia</string>
+    <string name="btn_add">Dodaj</string>
+
+    <!-- Journal -->
+    <string name="title_journal">Dziennik treningowy</string>
+    <string name="label_upcoming_workout">NADCHODZĄCY TRENING</string>
+    <string name="btn_start_workout">Rozpocznij trening</string>
+    <string name="title_weekly_stats">STATYSTYKI TYGODNIA</string>
+    <string name="label_workouts_completed">ukończone treningi</string>
+    <string name="label_calories_burned">spalone kcal</string>
+    <string name="title_history">HISTORIA TRENINGÓW</string>
+    <string name="btn_clear_history">Wyczyść historię</string>
+    <string name="title_active_workout">Trening w toku</string>
+    <string name="btn_finish_workout">Zakończ trening</string>
+    <string name="btn_next_set">Zapisz serię</string>
+
+    <!-- Activity -->
+    <string name="title_activity">GPS Outdoor Tracker</string>
+    <string name="btn_start_gps">Rozpocznij GPS</string>
+    <string name="btn_stop_save">Zapisz aktywność</string>
+    <string name="label_distance">DYSTANS</string>
+    <string name="label_time">CZAS</string>
+    <string name="label_pace">TEMPO</string>
+    <string name="label_kcal">KALORIE</string>
+
+    <!-- Statistics -->
+    <string name="title_statistics">Statystyki</string>
+    <string name="title_load_progression">POSTĘP OBCIĄŻENIA</string>
+    <string name="title_total_summary">ŁĄCZNIE</string>
+    <string name="title_reminders">PRZYPOMNIENIA</string>
+
+    <!-- Error messages -->
+    <string name="error_empty_plan_title">Nie udało się zapisać planu: nazwa nie może być pusta</string>
+    <string name="error_invalid_time_format">Nie udało się zapisać planu: godzina musi być w formacie HH:mm</string>
+    <string name="error_empty_plan_exercises">Nie udało się zapisać planu: plan musi zawierać ćwiczenia</string>
+    <string name="error_invalid_sets_reps">Nie udało się zapisać planu: serie i powtórzenia muszą być > 0</string>
+    <string name="error_negative_weight">Nie udało się zapisać planu: ciężar nie może być ujemny</string>
+    <string name="error_save_plan">Nie udało się zapisać planu</string>
+    <string name="error_delete_plan">Nie udało się usunąć planu</string>
+    <string name="error_generate_ai">Nie udało się wygenerować planu z AI</string>
+    <string name="error_save_workout">Nie udało się zapisać treningu</string>
+    <string name="error_clear_history">Nie udało się wyczyścić historii</string>
+    <string name="error_delete_history">Nie udało się usunąć wpisu z historii</string>
+    <string name="error_save_activity">Nie udało się zapisać aktywności</string>
 </resources>

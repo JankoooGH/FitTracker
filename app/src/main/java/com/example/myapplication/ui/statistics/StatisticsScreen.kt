@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.ui.theme.CardBorder
 import com.example.myapplication.ui.theme.DarkBackground
+import android.app.Application
+import androidx.compose.ui.platform.LocalContext
+import com.example.myapplication.data.AuthPreferences
+import com.example.myapplication.ui.FitTrackerViewModelFactory
 import com.example.myapplication.ui.theme.DarkSurface
 import com.example.myapplication.ui.theme.DarkSurfaceVariant
 import com.example.myapplication.ui.theme.MyApplicationTheme
@@ -36,7 +40,14 @@ import com.example.myapplication.util.DateUtils
 
 @Composable
 fun StatisticsScreen(
-    viewModel: StatisticsViewModel = viewModel()
+    viewModel: StatisticsViewModel = run {
+        val context = LocalContext.current
+        val application = context.applicationContext as Application
+        val authPrefs = remember { AuthPreferences(context) }
+        val userId = authPrefs.currentUserId ?: "anonymous"
+        val factory = remember(userId) { FitTrackerViewModelFactory(application) }
+        viewModel(key = userId, factory = factory)
+    }
 ) {
     val state by viewModel.uiState.collectAsState()
     var isDropdownExpanded by remember { mutableStateOf(false) }

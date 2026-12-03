@@ -36,20 +36,9 @@ data class ActivityUiState(
     val toastMessage: String? = null
 )
 
-private fun createDefaultRepository(application: Application): ExerciseRepository {
-    val authPrefs = AuthPreferences(application)
-    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
-    val appDb = AppDatabase.getInstance(application)
-    return ExerciseRepository(
-        planDao = appDb.workoutPlanDao(),
-        historyDao = appDb.completedWorkoutDao(),
-        userId = userId
-    )
-}
-
 class ActivityViewModel(
     application: Application,
-    private val repository: ExerciseRepository = createDefaultRepository(application)
+    private val repository: ExerciseRepository
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(ActivityUiState())
@@ -82,7 +71,7 @@ class ActivityViewModel(
                 elapsedSeconds = 0L,
                 paceText = "- min/km",
                 kcalBurned = 0,
-                toastMessage = if (useDemo) "Tryb demonstracyjny: Aktywność $it.activityType" else "GPS Aktywny: Śledzenie $it.activityType"
+                toastMessage = if (useDemo) "Tryb demonstracyjny: Aktywność ${it.activityType}" else "GPS Aktywny: Śledzenie ${it.activityType}"
             )
         }
 
@@ -180,11 +169,19 @@ class ActivityViewModel(
         )
 
         viewModelScope.launch {
-            repository.addCompletedWorkout(completedWorkout)
-            _uiState.update {
-                ActivityUiState(
-                    toastMessage = "Zapisano aktywność: ${completedWorkout.title} (${String.format(Locale.US, "%.2f", dist)} km)!"
-                )
+            try {
+                repository.addCompletedWorkout(completedWorkout)
+                _uiState.update {
+                    ActivityUiState(
+                        toastMessage = "Zapisano aktywność: ${completedWorkout.title} (${String.format(Locale.US, "%.2f", dist)} km)!"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    ActivityUiState(
+                        toastMessage = "Nie udało się zapisać aktywności"
+                    )
+                }
             }
         }
     }
@@ -214,5 +211,11 @@ class ActivityViewModel(
 
     fun clearToast() {
         _uiState.update { it.copy(toastMessage = null) }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        trackingJob?.cancel()
+        stopGpsUpdates()
     }
 }

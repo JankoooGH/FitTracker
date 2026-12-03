@@ -32,20 +32,30 @@ import com.example.myapplication.ui.theme.DarkBackground
 import com.example.myapplication.ui.theme.DarkSurface
 import com.example.myapplication.ui.theme.DarkSurfaceVariant
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import android.app.Application
+import com.example.myapplication.data.AuthPreferences
+import com.example.myapplication.ui.FitTrackerViewModelFactory
 import com.example.myapplication.ui.theme.PrimaryTeal
 import com.example.myapplication.ui.theme.TextSecondary
 import com.example.myapplication.ui.workout.OrangeBadgeColor
 
 @Composable
 fun JournalScreen(
-    viewModel: JournalViewModel = viewModel()
+    viewModel: JournalViewModel = run {
+        val context = LocalContext.current
+        val application = context.applicationContext as Application
+        val authPrefs = remember { AuthPreferences(context) }
+        val userId = authPrefs.currentUserId ?: "anonymous"
+        val factory = remember(userId) { FitTrackerViewModelFactory(application) }
+        viewModel(key = userId, factory = factory)
+    }
 ) {
     val state by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.toastMessage) {
         state.toastMessage?.let { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            snackbarHostState.showSnackbar(msg)
             viewModel.clearToast()
         }
     }
@@ -94,47 +104,58 @@ fun JournalScreen(
         )
     }
 
-    val activeSession = state.activeWorkout
-    if (activeSession != null) {
-        // FULL SCREEN DEDICATED ACTIVE WORKOUT SUBPAGE
-        ActiveWorkoutScreen(
-            session = activeSession,
-            getPreviousHistory = { exName -> viewModel.getPreviousHistoryText(exName) },
-            onRepsChange = { viewModel.updateReps(it) },
-            onWeightChange = { viewModel.updateWeight(it) },
-            onSelectExerciseChip = { index -> viewModel.selectExerciseInWorkout(index) },
-            onSaveSet = { viewModel.saveCurrentSet() },
-            onFinishWorkout = { viewModel.finishWorkout() },
-            onMinimize = { /* Active workout stays running */ }
-        )
-    } else {
-        // DEFAULT DASHBOARD VIEW
-        Column(
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = DarkBackground
+    ) { innerPadding ->
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBackground)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(innerPadding)
         ) {
-            JournalHeader()
+            val activeSession = state.activeWorkout
+            if (activeSession != null) {
+                // FULL SCREEN DEDICATED ACTIVE WORKOUT SUBPAGE
+                ActiveWorkoutScreen(
+                    session = activeSession,
+                    getPreviousHistory = { exName -> viewModel.getPreviousHistoryText(exName) },
+                    onRepsChange = { viewModel.updateReps(it) },
+                    onWeightChange = { viewModel.updateWeight(it) },
+                    onSelectExerciseChip = { index -> viewModel.selectExerciseInWorkout(index) },
+                    onSaveSet = { viewModel.saveCurrentSet() },
+                    onFinishWorkout = { viewModel.finishWorkout() },
+                    onMinimize = { /* Active workout stays running */ }
+                )
+            } else {
+                // DEFAULT DASHBOARD VIEW
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(DarkBackground)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    JournalHeader()
 
-            UpcomingWorkoutCard(
-                plan = state.upcomingPlan,
-                onStartWorkout = { viewModel.startWorkout(it) }
-            )
+                    UpcomingWorkoutCard(
+                        plan = state.upcomingPlan,
+                        onStartWorkout = { viewModel.startWorkout(it) }
+                    )
 
-            WeeklyStatsCard(
-                workoutsCount = state.weeklyWorkoutsCount,
-                kcal = state.weeklyKcal
-            )
+                    WeeklyStatsCard(
+                        workoutsCount = state.weeklyWorkoutsCount,
+                        kcal = state.weeklyKcal
+                    )
 
-            WorkoutHistorySection(
-                historyList = state.workoutHistory,
-                onClearHistory = { viewModel.showClearHistoryDialog() },
-                onDeleteHistoryItem = { viewModel.deleteHistoryItem(it) },
-                onPreviewHistoryItem = { viewModel.showHistoryPreview(it) }
-            )
+                    WorkoutHistorySection(
+                        historyList = state.workoutHistory,
+                        onClearHistory = { viewModel.showClearHistoryDialog() },
+                        onDeleteHistoryItem = { viewModel.deleteHistoryItem(it) },
+                        onPreviewHistoryItem = { viewModel.showHistoryPreview(it) }
+                    )
+                }
+            }
         }
     }
 }

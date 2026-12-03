@@ -50,20 +50,9 @@ data class WorkoutPlansUiState(
     val toastMessage: String? = null
 )
 
-private fun createDefaultRepository(application: Application): ExerciseRepository {
-    val authPrefs = AuthPreferences(application)
-    val userId = authPrefs.savedEmail.ifBlank { "default_user" }
-    val appDb = AppDatabase.getInstance(application)
-    return ExerciseRepository(
-        planDao = appDb.workoutPlanDao(),
-        historyDao = appDb.completedWorkoutDao(),
-        userId = userId
-    )
-}
-
 class WorkoutPlansViewModel(
     application: Application,
-    private val repository: ExerciseRepository = createDefaultRepository(application)
+    private val repository: ExerciseRepository
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(WorkoutPlansUiState())
@@ -103,12 +92,16 @@ class WorkoutPlansViewModel(
 
     fun generateAiPlan() {
         viewModelScope.launch {
-            val newPlans = repository.generateAiPlan(_uiState.value.aiParams)
-            _uiState.update {
-                it.copy(
-                    isAiExpanded = false,
-                    toastMessage = "Wygenerowano ${newPlans.size} zróżnicowane plany z AI!"
-                )
+            try {
+                val newPlans = repository.generateAiPlan(_uiState.value.aiParams)
+                _uiState.update {
+                    it.copy(
+                        isAiExpanded = false,
+                        toastMessage = "Wygenerowano ${newPlans.size} zróżnicowane plany z AI!"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(toastMessage = "Nie udało się wygenerować planu z AI") }
             }
         }
     }
@@ -196,23 +189,29 @@ class WorkoutPlansViewModel(
     fun saveCurrentPlan() {
         val currentState = _uiState.value
         val titleToSave = currentState.editingPlanTitle.trim()
+        val timeToSave = currentState.editingPlanTime.trim()
+        val timeRegex = Regex("^([0-1][0-9]|2[0-3]):[0-5][0-9]$")
 
         if (titleToSave.isBlank()) {
-            _uiState.update { it.copy(toastMessage = "Błąd: Nazwa planu nie może być pusta!") }
+            _uiState.update { it.copy(toastMessage = "Nie udało się zapisać planu: nazwa nie może być pusta") }
+            return
+        }
+        if (!timeRegex.matches(timeToSave)) {
+            _uiState.update { it.copy(toastMessage = "Nie udało się zapisać planu: godzina musi być w formacie HH:mm") }
             return
         }
         if (currentState.editingPlanExercises.isEmpty()) {
-            _uiState.update { it.copy(toastMessage = "Błąd: Plan musi zawierać co najmniej 1 ćwiczenie!") }
+            _uiState.update { it.copy(toastMessage = "Nie udało się zapisać planu: plan musi zawierać ćwiczenia") }
             return
         }
 
         for (item in currentState.editingPlanExercises) {
             if (item.sets <= 0 || item.reps <= 0) {
-                _uiState.update { it.copy(toastMessage = "Błąd: Serie i powtórzenia muszą być > 0 (${item.exercise.name})!") }
+                _uiState.update { it.copy(toastMessage = "Nie udało się zapisać planu: serie i powtórzenia muszą być > 0") }
                 return
             }
             if (item.weightKg != null && item.weightKg < 0.0) {
-                _uiState.update { it.copy(toastMessage = "Błąd: Ciężar nie może być ujemny (${item.exercise.name})!") }
+                _uiState.update { it.copy(toastMessage = "Nie udało się zapisać planu: ciężar nie może być ujemny") }
                 return
             }
         }
@@ -221,27 +220,35 @@ class WorkoutPlansViewModel(
             id = currentState.editingPlanId ?: UUID.randomUUID().toString(),
             title = titleToSave,
             dayOfWeek = currentState.editingPlanDay,
-            time = currentState.editingPlanTime,
+            time = timeToSave,
             exercises = currentState.editingPlanExercises,
             isAiGenerated = false
         )
 
         viewModelScope.launch {
-            repository.savePlan(planToSave)
-            _uiState.update {
-                it.copy(
-                    navigationState = WorkoutNavigationState.PlanList,
-                    toastMessage = if (currentState.editingPlanId != null) "Plan zaktualizowany" else "Zapisano nowy plan!"
-                )
+            try {
+                repository.savePlan(planToSave)
+                _uiState.update {
+                    it.copy(
+                        navigationState = WorkoutNavigationState.PlanList,
+                        toastMessage = if (currentState.editingPlanId != null) "Plan zaktualizowany" else "Zapisano nowy plan!"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(toastMessage = "Nie udało się zapisać planu") }
             }
         }
     }
 
     fun deletePlan(planId: String) {
         viewModelScope.launch {
-            repository.deletePlan(planId)
-            _uiState.update {
-                it.copy(toastMessage = "Usunięto plan")
+            try {
+                repository.deletePlan(planId)
+                _uiState.update {
+                    it.copy(toastMessage = "Usunięto plan")
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(toastMessage = "Nie udało się usunąć planu") }
             }
         }
     }

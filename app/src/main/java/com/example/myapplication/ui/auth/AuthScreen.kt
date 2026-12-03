@@ -23,18 +23,29 @@ import com.example.myapplication.data.AuthPreferences
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.example.myapplication.ui.theme.PrimaryTeal
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.stringResource
+import com.example.myapplication.R
+
 @Composable
 fun AuthScreen(onAuthSuccess: () -> Unit) {
     val context = LocalContext.current
     val authPrefs = remember { AuthPreferences(context) }
 
-    var isLogin by remember { mutableStateOf(true) }
-    var email by remember { mutableStateOf(authPrefs.savedEmail) }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var rememberMe by remember { mutableStateOf(authPrefs.rememberMe) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isLogin by rememberSaveable { mutableStateOf(true) }
+    var email by rememberSaveable { mutableStateOf(authPrefs.savedEmail) }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var rememberMe by rememberSaveable { mutableStateOf(authPrefs.rememberMe) }
+    var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val errInvalidEmail = stringResource(R.string.error_invalid_email)
+    val errInvalidCredentials = stringResource(R.string.error_invalid_credentials)
+    val errEmptyName = stringResource(R.string.error_empty_name)
+    val errWeakPassword = stringResource(R.string.error_weak_password)
+    val errPasswordsDontMatch = stringResource(R.string.error_passwords_dont_match)
+    val errRegistrationFailed = stringResource(R.string.error_registration_failed)
 
     Box(
         modifier = Modifier
@@ -217,7 +228,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
             Button(
                 onClick = {
                     if (!authPrefs.validateEmail(email)) {
-                        errorMessage = "Podaj prawidłowy adres e-mail!"
+                        errorMessage = errInvalidEmail
                         return@Button
                     }
 
@@ -227,19 +238,19 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                             authPrefs.rememberMe = rememberMe
                             onAuthSuccess()
                         } else {
-                            errorMessage = "Nieprawidłowy adres e-mail lub hasło!"
+                            errorMessage = errInvalidCredentials
                         }
                     } else {
                         if (name.isBlank()) {
-                            errorMessage = "Imię i nazwisko nie może być puste!"
+                            errorMessage = errEmptyName
                             return@Button
                         }
                         if (!authPrefs.validatePassword(password)) {
-                            errorMessage = "Hasło musi mieć min. 8 znaków, co najmniej jedną cyfrę i jedną literę!"
+                            errorMessage = errWeakPassword
                             return@Button
                         }
                         if (password != confirmPassword) {
-                            errorMessage = "Hasła nie są identyczne!"
+                            errorMessage = errPasswordsDontMatch
                             return@Button
                         }
 
@@ -248,7 +259,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                             authPrefs.rememberMe = rememberMe
                             onAuthSuccess()
                         } else {
-                            errorMessage = "Błąd rejestracji. Sprawdź wprowadzony adres e-mail."
+                            errorMessage = errRegistrationFailed
                         }
                     }
                 },

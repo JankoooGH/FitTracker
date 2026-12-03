@@ -15,8 +15,8 @@ interface WorkoutPlanDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlans(plans: List<WorkoutPlanEntity>): List<Long>
 
-    @Query("DELETE FROM workout_plans WHERE id = :id")
-    suspend fun deletePlanById(id: String): Int
+    @Query("DELETE FROM workout_plans WHERE id = :id AND userId = :userId")
+    suspend fun deletePlanById(id: String, userId: String): Int
 
     @Query("SELECT * FROM workout_plans WHERE userId = :userId")
     fun getAllPlans(userId: String): Flow<List<WorkoutPlanEntity>>
