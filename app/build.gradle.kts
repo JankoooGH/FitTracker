@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.myapplication"
+    namespace = "pl.twojanazwa.fittracker"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "pl.twojanazwa.fittracker"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
@@ -56,8 +56,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.compose.material:material-icons-extended")
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.material.icons.extended)
     implementation(libs.androidx.security.crypto)
 
     implementation(libs.androidx.room.runtime)
@@ -67,7 +67,9 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.gif)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.adaptive)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
