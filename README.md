@@ -265,25 +265,8 @@ erDiagram
 
 ---
 
-## 6. Zrzuty ekranu
 
-> Uzupełnij po zrobieniu zrzutów z emulatora lub telefonu. Umieść pliki w `docs/screenshots/`.
-
-| Logowanie | Dziennik | Aktywny trening |
-|---|---|---|
-| ![Logowanie](docs/screenshots/01-login.png) | ![Dziennik](docs/screenshots/02-journal.png) | ![Trening](docs/screenshots/03-active-workout.png) |
-
-| Plany treningowe | Edycja planu | Podgląd ćwiczenia |
-|---|---|---|
-| ![Plany](docs/screenshots/04-plans.png) | ![Edycja](docs/screenshots/05-plan-edit.png) | ![Ćwiczenie](docs/screenshots/06-exercise-preview.png) |
-
-| Aktywność GPS | Statystyki | Tryb szeroki (tablet) |
-|---|---|---|
-| ![Aktywność](docs/screenshots/07-activity.png) | ![Statystyki](docs/screenshots/08-statistics.png) | ![Tablet](docs/screenshots/09-tablet.png) |
-
----
-
-## 7. Wykorzystane biblioteki i technologie
+## 6. Wykorzystane biblioteki i technologie
 
 | Obszar | Technologia | Wersja | Zastosowanie |
 |---|---|---|---|
@@ -308,7 +291,7 @@ erDiagram
 
 ---
 
-## 8. Instrukcja instalacji i uruchomienia
+## 7. Instrukcja instalacji i uruchomienia
 
 ### Wymagania
 
@@ -356,9 +339,9 @@ Po odmowie uprawnienia lokalizacji aplikacja uruchamia **tryb demonstracyjny**, 
 
 ---
 
-## 9. Testy i ich wyniki
+## 8. Testy i ich wyniki
 
-### 9.1 Uruchamianie
+### 8.1 Uruchamianie
 
 ```bash
 # testy jednostkowe (JVM)
@@ -370,7 +353,7 @@ Po odmowie uprawnienia lokalizacji aplikacja uruchamia **tryb demonstracyjny**, 
 
 Raporty HTML: `app/build/reports/tests/testDebugUnitTest/index.html` oraz `app/build/reports/androidTests/connected/index.html`.
 
-### 9.2 Testy jednostkowe (23)
+### 8.2 Testy jednostkowe (23)
 
 | Klasa testowa | Liczba | Co sprawdza |
 |---|---|---|
@@ -384,7 +367,7 @@ Raporty HTML: `app/build/reports/tests/testDebugUnitTest/index.html` oraz `app/b
 
 Testy ViewModeli i repozytorium działają na atrapie DAO w pamięci (bez Androida) oraz na `StandardTestDispatcher` (`MainDispatcherRule`).
 
-### 9.3 Testy interfejsu (7)
+### 8.3 Testy interfejsu (7)
 
 | Klasa testowa | Liczba | Co sprawdza |
 |---|---|---|
@@ -392,7 +375,7 @@ Testy ViewModeli i repozytorium działają na atrapie DAO w pamięci (bez Androi
 | `HomeScreenNavigationTest` | 2 | przełączanie zakładek (zaznaczenie aktywnej zakładki), wylogowanie z menu profilu |
 | `WorkoutPlansScreenTest` | 3 | brak zapisu planu bez nazwy (zostaje ekran edycji), dodanie planu z ćwiczeniem (pojawia się na liście), dodanie i usunięcie planu |
 
-### 9.4 Wyniki
+### 8.4 Wyniki
 
 Ostatnie uruchomienie: 5 grudnia 2026, Gradle 9.6.0. Testy UI wykonane na fizycznym urządzeniu Samsung SM-M536B (Android 16), połączonym przez `adb`.
 
@@ -403,7 +386,7 @@ Ostatnie uruchomienie: 5 grudnia 2026, Gradle 9.6.0. Testy UI wykonane na fizycz
 
 Skuteczność obu zestawów: **100%**.
 
-### 9.5 Testy manualne
+### 8.5 Testy manualne
 
 | # | Scenariusz | Oczekiwany wynik | Wynik |
 |---|---|---|---|
@@ -419,7 +402,7 @@ Skuteczność obu zestawów: **100%**.
 
 ---
 
-## 10. Prezentacja działającej aplikacji
+## 9. Prezentacja działającej aplikacji
 
 Aplikacja jest prezentowana na fizycznym urządzeniu autora (Samsung SM-M536B, Android 16). Prowadzący może ją uruchomić samodzielnie z kodu źródłowego w Android Studio na emulatorze lub własnym telefonie, według instrukcji z [sekcji 8](#8-instrukcja-instalacji-i-uruchomienia).
 
@@ -427,7 +410,7 @@ Aplikacja jest prezentowana na fizycznym urządzeniu autora (Samsung SM-M536B, A
 
 ---
 
-## 11. Bezpieczeństwo, dostępność i ograniczenia
+## 10. Bezpieczeństwo, dostępność i ograniczenia
 
 ### Bezpieczeństwo
 
