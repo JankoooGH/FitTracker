@@ -40,6 +40,7 @@ import pl.twojanazwa.fittracker.ui.theme.DarkSurfaceVariant
 import android.app.Application
 import pl.twojanazwa.fittracker.data.AuthPreferences
 import pl.twojanazwa.fittracker.ui.FitTrackerViewModelFactory
+import pl.twojanazwa.fittracker.ui.home.UserAvatar
 import pl.twojanazwa.fittracker.ui.theme.FitTrackerTheme
 import pl.twojanazwa.fittracker.ui.theme.PrimaryTeal
 import pl.twojanazwa.fittracker.ui.theme.TextSecondary
@@ -122,21 +123,7 @@ fun ActivityScreen(
                 )
             }
 
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(DarkSurfaceVariant)
-                    .border(2.dp, PrimaryTeal, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "JA",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PrimaryTeal
-                )
-            }
+            UserAvatar()
         }
 
         // Activity Type Switcher (Bieg / Rower)

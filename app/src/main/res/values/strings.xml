@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">FitTracker</string>
+    <string name="profile_open">Profil użytkownika</string>
+    <string name="logout">Wyloguj</string>
     <string name="error_invalid_email">Podaj prawidłowy adres e-mail!</string>
     <string name="error_invalid_credentials">Nieprawidłowy adres e-mail lub hasło!</string>
     <string name="error_empty_name">Imię i nazwisko nie może być puste!</string>

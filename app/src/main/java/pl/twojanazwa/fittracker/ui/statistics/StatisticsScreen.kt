@@ -31,6 +31,7 @@ import android.app.Application
 import androidx.compose.ui.platform.LocalContext
 import pl.twojanazwa.fittracker.data.AuthPreferences
 import pl.twojanazwa.fittracker.ui.FitTrackerViewModelFactory
+import pl.twojanazwa.fittracker.ui.home.UserAvatar
 import pl.twojanazwa.fittracker.ui.theme.DarkSurface
 import pl.twojanazwa.fittracker.ui.theme.DarkSurfaceVariant
 import pl.twojanazwa.fittracker.ui.theme.FitTrackerTheme
@@ -85,21 +86,7 @@ fun StatisticsScreen(
                 )
             }
 
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(DarkSurfaceVariant)
-                    .border(2.dp, PrimaryTeal, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "JK",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PrimaryTeal
-                )
-            }
+            UserAvatar()
         }
 
         // 1. SECTION: POSTĘP OBCIĄŻENIA (Line chart & dropdown matching screenshot)

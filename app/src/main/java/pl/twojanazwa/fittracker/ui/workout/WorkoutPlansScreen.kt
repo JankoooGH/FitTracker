@@ -51,6 +51,7 @@ import pl.twojanazwa.fittracker.model.FitnessLevel
 import pl.twojanazwa.fittracker.model.WorkoutExercise
 import pl.twojanazwa.fittracker.model.WorkoutPlan
 import pl.twojanazwa.fittracker.ui.FitTrackerViewModelFactory
+import pl.twojanazwa.fittracker.ui.home.UserAvatar
 import pl.twojanazwa.fittracker.ui.theme.CardBorder
 import pl.twojanazwa.fittracker.ui.theme.DarkBackground
 import pl.twojanazwa.fittracker.ui.theme.DarkSurface
@@ -262,22 +263,7 @@ fun WorkoutHeader() {
             )
         }
 
-        // Avatar Initial Circle
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .clip(CircleShape)
-                .background(DarkSurfaceVariant)
-                .border(2.dp, PrimaryTeal, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "JK",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryTeal
-            )
-        }
+        UserAvatar()
     }
 }
 

@@ -35,6 +35,7 @@ import pl.twojanazwa.fittracker.ui.theme.FitTrackerTheme
 import android.app.Application
 import pl.twojanazwa.fittracker.data.AuthPreferences
 import pl.twojanazwa.fittracker.ui.FitTrackerViewModelFactory
+import pl.twojanazwa.fittracker.ui.home.UserAvatar
 import pl.twojanazwa.fittracker.ui.theme.PrimaryTeal
 import pl.twojanazwa.fittracker.ui.theme.TextSecondary
 import pl.twojanazwa.fittracker.ui.workout.OrangeBadgeColor
@@ -186,22 +187,7 @@ fun JournalHeader() {
             )
         }
 
-        // Avatar Initials Circle "JK"
-        Box(
-            modifier = Modifier
-                .size(42.dp)
-                .clip(CircleShape)
-                .background(DarkSurfaceVariant)
-                .border(2.dp, PrimaryTeal, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "JK",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryTeal
-            )
-        }
+        UserAvatar()
     }
 }
 

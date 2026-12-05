@@ -3,10 +3,11 @@ package pl.twojanazwa.fittracker
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import pl.twojanazwa.fittracker.ui.auth.AuthScreen
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import pl.twojanazwa.fittracker.ui.auth.AuthScreen
 
 @RunWith(AndroidJUnit4::class)
 class AuthScreenTest {
@@ -14,19 +15,22 @@ class AuthScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    @Before
+    fun setUp() {
+        TestSession.logout()
+    }
+
     @Test
     fun authScreen_invalidEmail_showsError() {
         composeTestRule.setContent {
             AuthScreen(onAuthSuccess = {})
         }
 
-        // Enter invalid email
-        composeTestRule.onNodeWithTag("input_email").performTextInput("bademail")
-        composeTestRule.onNodeWithTag("input_password").performTextInput("password123")
-        composeTestRule.onNodeWithTag("btn_submit").performClick()
+        composeTestRule.onNodeWithTag("input_email").performTextReplacement("bademail")
+        composeTestRule.onNodeWithTag("input_password").performTextReplacement("password123")
+        composeTestRule.onNodeWithTag("btn_submit").performScrollTo().performClick()
 
-        // Verify error message is shown
-        composeTestRule.onNodeWithTag("text_error_message").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("text_error_message").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Podaj prawidłowy adres e-mail!").assertIsDisplayed()
     }
 
@@ -36,13 +40,11 @@ class AuthScreenTest {
             AuthScreen(onAuthSuccess = {})
         }
 
-        // Enter valid email but wrong password
-        composeTestRule.onNodeWithTag("input_email").performTextInput("jan.kowalski@gmail.com")
-        composeTestRule.onNodeWithTag("input_password").performTextInput("123")
-        composeTestRule.onNodeWithTag("btn_submit").performClick()
+        composeTestRule.onNodeWithTag("input_email").performTextReplacement("jan.kowalski@gmail.com")
+        composeTestRule.onNodeWithTag("input_password").performTextReplacement("123")
+        composeTestRule.onNodeWithTag("btn_submit").performScrollTo().performClick()
 
-        // Verify error message is shown
-        composeTestRule.onNodeWithTag("text_error_message").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("text_error_message").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Nieprawidłowy adres e-mail lub hasło!").assertIsDisplayed()
     }
 }
